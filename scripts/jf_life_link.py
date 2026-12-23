@@ -19,6 +19,13 @@ DEFAULT_OUTPUT_ROOT = Path("Library")
 DEFAULT_MANIFEST_PATH = Path("Organisation/latest/File-Library-Manifest.json")
 DEFAULT_MAX_FILE_BYTES = 95 * 1024 * 1024
 SKIP_DIR_NAMES = {".git", ".hg", ".svn", "node_modules", "__pycache__", ".idea", ".vscode"}
+INCOMPLETE_SCAN_REASONS = {
+    "source_missing",
+    "walk_failed",
+    "read_failed",
+    "stat_failed",
+    "hash_failed",
+}
 
 BUSINESS_HINTS = (
     "business",
@@ -215,8 +222,24 @@ def classify_area(source_label: str, rel_path: Path) -> str:
 
 
 def iter_files(root: Path) -> list[Path]:
+    files, _errors = iter_files_with_errors(root)
+    return files
+
+
+def iter_files_with_errors(root: Path) -> tuple[list[Path], list[dict[str, str]]]:
     output: list[Path] = []
-    for current_root, dir_names, file_names in os.walk(root):
+    errors: list[dict[str, str]] = []
+
+    def on_walk_error(error: OSError) -> None:
+        errors.append(
+            {
+                "reason": "walk_failed",
+                "path": str(Path(error.filename)) if error.filename else str(root),
+                "error": error.strerror or type(error).__name__,
+            }
+        )
+
+    for current_root, dir_names, file_names in os.walk(root, onerror=on_walk_error):
         current_path = Path(current_root)
         dir_names[:] = [
             name
@@ -228,7 +251,18 @@ def iter_files(root: Path) -> list[Path]:
         for name in file_names:
             output.append(current_path / name)
     output.sort()
-    return output
+    return output, errors
+
+
+def incomplete_scan_reasons(skipped: list[dict[str, object]]) -> list[str]:
+    reasons: list[str] = []
+    seen: set[str] = set()
+    for item in skipped:
+        reason = str(item.get("reason") or "")
+        if reason in INCOMPLETE_SCAN_REASONS and reason not in seen:
+            seen.add(reason)
+            reasons.append(reason)
+    return reasons
 
 
 def sha256_file(path: Path) -> str:
@@ -399,7 +433,8 @@ def main() -> int:
             continue
 
         source_seen = 0
-        source_files = iter_files(source_root)
+        source_files, walk_errors = iter_files_with_errors(source_root)
+        skipped.extend({"source_label": source.label, **error} for error in walk_errors)
         for absolute_file in source_files:
             if stop_processing:
                 break
@@ -554,6 +589,17 @@ def main() -> int:
         "files": file_records,
         "skipped": skipped,
     }
+
+    incomplete_reasons = incomplete_scan_reasons(skipped)
+    if incomplete_reasons:
+        print(json.dumps(manifest_data["summary"], indent=2))
+        print(
+            "Error: linking scan was incomplete ("
+            + ", ".join(incomplete_reasons)
+            + "). Existing manifest was left unchanged and nothing was published.",
+            file=sys.stderr,
+        )
+        return 1
 
     if args.dry_run:
         print(json.dumps(manifest_data["summary"], indent=2))

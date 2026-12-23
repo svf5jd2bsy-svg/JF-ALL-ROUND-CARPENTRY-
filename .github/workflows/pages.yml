@@ -1,8 +1,8 @@
 name: Deploy JF LIFE Library to GitHub Pages
 
+# This repository hosts the library privately rather than on public GitHub Pages.
+# Keep this workflow in place for a manual run, but do not auto-deploy on push to main.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

@@ -238,6 +238,124 @@ class JfLifeLinkIntegrationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "private GitHub repository"):
                     JF_LIFE_LINK.require_private_push_destinations()
 
+    def test_missing_source_does_not_replace_or_publish_existing_manifest(self) -> None:
+        with tempfile.TemporaryDirectory() as source_temp, tempfile.TemporaryDirectory(
+            dir=REPO_ROOT
+        ) as output_temp:
+            source = Path(source_temp) / "source"
+            source.mkdir()
+            (source / "quote.txt").write_text("complete scan", encoding="utf-8")
+            root = Path(output_temp)
+            output_rel = root.relative_to(REPO_ROOT) / "Library"
+            manifest_rel = root.relative_to(REPO_ROOT) / "manifest.json"
+            first = self.run_linker(
+                "--source",
+                f"DriveD={source}",
+                "--output-root",
+                output_rel.as_posix(),
+                "--manifest",
+                manifest_rel.as_posix(),
+            )
+            self.assertEqual(first.returncode, 0, first.stderr)
+            manifest_path = REPO_ROOT / manifest_rel
+            original = manifest_path.read_bytes()
+
+            source.rename(Path(source_temp) / "disconnected")
+            second = self.run_linker(
+                "--source",
+                f"DriveD={source}",
+                "--output-root",
+                output_rel.as_posix(),
+                "--manifest",
+                manifest_rel.as_posix(),
+            )
+
+            self.assertEqual(second.returncode, 1, second.stderr)
+            self.assertIn("source_missing", second.stderr)
+            self.assertIn("Existing manifest was left unchanged", second.stderr)
+            self.assertEqual(manifest_path.read_bytes(), original)
+
+    def test_incomplete_scan_aborts_before_git_publish(self) -> None:
+        with tempfile.TemporaryDirectory() as source_temp, tempfile.TemporaryDirectory(
+            dir=REPO_ROOT
+        ) as output_temp:
+            missing = Path(source_temp) / "missing-source"
+            root = Path(output_temp)
+            output_rel = root.relative_to(REPO_ROOT) / "Library"
+            manifest_rel = root.relative_to(REPO_ROOT) / "manifest.json"
+            manifest_path = REPO_ROOT / manifest_rel
+            manifest_path.write_text('{"files":[{"relative_path":"kept.txt"}]}\n', encoding="utf-8")
+            original = manifest_path.read_bytes()
+
+            with (
+                patch.object(
+                    sys,
+                    "argv",
+                    [
+                        str(SCRIPT),
+                        "--source",
+                        f"DriveD={missing}",
+                        "--output-root",
+                        output_rel.as_posix(),
+                        "--manifest",
+                        manifest_rel.as_posix(),
+                        "--git-commit",
+                        "--git-push",
+                    ],
+                ),
+                patch.object(JF_LIFE_LINK.os, "chdir"),
+                patch.object(JF_LIFE_LINK, "require_private_push_destinations"),
+                patch.object(JF_LIFE_LINK, "stage_commit_push") as stage,
+                patch.object(sys, "stdout"),
+                patch.object(sys, "stderr") as stderr,
+            ):
+                self.assertEqual(JF_LIFE_LINK.main(), 1)
+                stage.assert_not_called()
+                self.assertIn("source_missing", str(stderr.write.call_args_list))
+            self.assertEqual(manifest_path.read_bytes(), original)
+
+    def test_walk_failure_rejects_manifest_publish(self) -> None:
+        with tempfile.TemporaryDirectory() as source_temp, tempfile.TemporaryDirectory(
+            dir=REPO_ROOT
+        ) as output_temp:
+            source = Path(source_temp) / "source"
+            source.mkdir()
+            (source / "quote.txt").write_text("walk fixture", encoding="utf-8")
+            root = Path(output_temp)
+            output_rel = root.relative_to(REPO_ROOT) / "Library"
+            manifest_rel = root.relative_to(REPO_ROOT) / "manifest.json"
+            manifest_path = REPO_ROOT / manifest_rel
+            manifest_path.write_text('{"files":[{"relative_path":"kept.txt"}]}\n', encoding="utf-8")
+            original = manifest_path.read_bytes()
+
+            def fail_walk(walk_root: Path) -> tuple[list[Path], list[dict[str, str]]]:
+                return [source / "quote.txt"], [
+                    {"reason": "walk_failed", "path": str(walk_root), "error": "Access denied"}
+                ]
+
+            with (
+                patch.object(
+                    sys,
+                    "argv",
+                    [
+                        str(SCRIPT),
+                        "--source",
+                        f"DriveD={source}",
+                        "--output-root",
+                        output_rel.as_posix(),
+                        "--manifest",
+                        manifest_rel.as_posix(),
+                    ],
+                ),
+                patch.object(JF_LIFE_LINK.os, "chdir"),
+                patch.object(JF_LIFE_LINK, "iter_files_with_errors", side_effect=fail_walk),
+                patch.object(sys, "stdout"),
+                patch.object(sys, "stderr") as stderr,
+            ):
+                self.assertEqual(JF_LIFE_LINK.main(), 1)
+                self.assertIn("walk_failed", str(stderr.write.call_args_list))
+            self.assertEqual(manifest_path.read_bytes(), original)
+
     def test_dry_run_skips_private_destination_check(self) -> None:
         with (
             tempfile.TemporaryDirectory() as source,

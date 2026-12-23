@@ -33,14 +33,16 @@ async function networkFirstIndex(request) {
       await cache.delete(request);
       return response;
     }
+    // A no-store response must evict any previously cached index even when
+    // the body is HTML (for example a sign-in page) rather than JSON.
+    if (/\bno-store\b/i.test(response.headers.get("cache-control") || "")) {
+      await cache.delete(request);
+      return response;
+    }
     if (response.ok && !response.redirected
       && (response.headers.get("content-type") || "").includes("application/json")) {
-      if (/\bno-store\b/i.test(response.headers.get("cache-control") || "")) {
-        await cache.delete(request);
-      } else {
-        try { await cache.put(request, response.clone()); } catch (_) {
-          // A full cache must not break an online response.
-        }
+      try { await cache.put(request, response.clone()); } catch (_) {
+        // A full cache must not break an online response.
       }
     }
     return response;
