@@ -24,6 +24,38 @@ class JfLifeAppTests(unittest.TestCase):
         self.assertIn('id="filePicker"', html)
         self.assertIn('id="folderPicker"', html)
         self.assertIn('id="exportManifest"', html)
+        self.assertIn('lang="en-AU"', html)
+        self.assertIn("#040914", html)
+        self.assertIn("#0c1730", html)
+        self.assertIn("#00a8ff", html)
+        self.assertIn("#22d3ee", html)
+        self.assertNotIn("#f0cc73", html)
+        self.assertNotIn("#151a22", html)
+        self.assertIn("icons/jf-logo.png", html)
+        self.assertIn("Built with AiAce", html)
+        self.assertIn("Organise files", html)
+        self.assertIn('id="fileCards"', html)
+
+    def test_pwa_theme_matches_jf_brand(self) -> None:
+        manifest = json.loads(
+            (REPO_ROOT / "App" / "manifest.webmanifest").read_text(encoding="utf-8")
+        )
+        self.assertEqual(manifest["background_color"], "#040914")
+        self.assertEqual(manifest["theme_color"], "#040914")
+        self.assertTrue((REPO_ROOT / "App" / "icons" / "jf-logo.png").is_file())
+        self.assertTrue((REPO_ROOT / "App" / "icons" / "favicon-32.png").is_file())
+
+    def test_pages_workflow_is_manual_and_privacy_safe(self) -> None:
+        workflow = (REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertNotIn("branches: [main]", workflow)
+        self.assertIn("Repository Settings → Pages", workflow)
+        self.assertIn("Source** to **GitHub Actions**", workflow)
+        self.assertIn("Public Pages manifest must stay empty.", workflow)
+        self.assertIn("Private Library files must not be staged for Pages.", workflow)
+        self.assertTrue((REPO_ROOT / "Tools" / "GITHUB-PAGES-SETUP.md").is_file())
 
     def test_mobile_app_assets_exist(self) -> None:
         app_json = json.loads(

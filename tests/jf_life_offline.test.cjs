@@ -22,7 +22,7 @@ function harness() {
     delete: async (request) => map.delete(request.url),
   };
   const caches = { open: async () => cache, keys: async () => ["jf-life-v2",
-    "jf-life-library-v2", "jf-life-library-v3", "unrelated-app"],
+    "jf-life-library-v2", "jf-life-library-v3", "jf-life-library-v4", "unrelated-app"],
     delete: async (key) => deleted.push(key) };
   vm.runInNewContext(code, { self: scope, URL, Response, caches, fetch: (...a) => net(...a) });
   const fire = (event) => { let pending; hooks[event]({ waitUntil: (p) => pending = p }); return pending; };
@@ -69,5 +69,5 @@ test("does not intercept documents, other origins, queries or writes", () => {
 test("shell installs and works offline; activation preserves unrelated caches", async () => {
   const h = harness(); await h.fire("install"); await h.fire("activate");
   assert.equal(await (await h.request(root + "Library-Index.html")).text(), "shell");
-  assert.deepEqual(h.deleted, ["jf-life-v2", "jf-life-library-v2"]);
+  assert.deepEqual(h.deleted, ["jf-life-v2", "jf-life-library-v2", "jf-life-library-v3"]);
 });

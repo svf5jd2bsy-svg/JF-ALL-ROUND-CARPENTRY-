@@ -1,146 +1,334 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#151a22">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#040914">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="JF LIFE">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <title>JF LIFE Library Index</title>
   <style>
-    body { margin: 0; background: #151a22; color: #f6f7fb; font: 16px/1.45 system-ui, sans-serif; }
-    main { max-width: 1200px; margin: 0 auto; padding: 24px; }
-    h1 { margin: 0 0 8px; }
-    p { margin: 0 0 14px; color: #c9d3e4; }
-    .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
-    .pill { border: 1px solid #59667c; border-radius: 999px; padding: 6px 12px; color: #f0cc73; }
-    .controls { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 14px; }
-    input, select {
-      width: 100%; box-sizing: border-box; border: 1px solid #5d6b80; border-radius: 8px;
-      padding: 10px; background: #202733; color: #f6f7fb;
+    :root {
+      --bg: #040914;
+      --panel: #0c1730;
+      --blue: #00a8ff;
+      --cyan: #22d3ee;
+      --text: #f4fbff;
+      --muted: #9ec4dc;
+      --line: rgba(0, 168, 255, 0.38);
+      --danger: #ff8b8b;
+      --tap: 44px;
     }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; border-bottom: 1px solid #3f495a; padding: 10px; vertical-align: top; }
-    th { color: #f0cc73; }
-    a { color: #f0cc73; }
-    .muted { color: #aebad0; }
-    .error { color: #ff8b8b; }
-    .scroll { overflow: auto; }
-    .upload-panel {
-      border: 1px solid #59667c;
-      border-radius: 12px;
-      background: #1d2430;
-      margin: 0 0 16px;
+    * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(0, 168, 255, 0.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 168, 255, 0.10) 1px, transparent 1px),
+        linear-gradient(rgba(34, 211, 238, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px, 48px 48px, 12px 12px, 12px 12px;
+      background-position: -1px -1px;
+    }
+    .wrap {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+    }
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(12, 23, 48, 0.92);
+      box-shadow: 0 0 28px rgba(0, 168, 255, 0.16);
+      backdrop-filter: blur(14px);
+    }
+    .brand-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex: 0 0 auto;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
+    }
+    .brand-copy { min-width: 0; flex: 1; }
+    .brand-kicker {
+      margin: 0;
+      color: var(--cyan);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    h1 {
+      margin: 2px 0 0;
+      font-size: 1.35rem;
+      line-height: 1.2;
+    }
+    .brand-copy p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .ace-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 64px;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+    }
+    .ace-badge svg { width: 44px; height: 44px; }
+    h2 { margin: 0 0 8px; font-size: 1.1rem; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(12, 23, 48, 0.90);
+      box-shadow: 0 0 22px rgba(0, 168, 255, 0.10);
+      backdrop-filter: blur(12px);
       padding: 16px;
+      margin: 0 0 14px;
     }
-    .upload-grid {
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      min-height: var(--tap);
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      color: var(--cyan);
+      background: rgba(0, 168, 255, 0.08);
+    }
+    .controls, .upload-grid {
       display: grid;
       gap: 12px;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      align-items: end;
+      grid-template-columns: 1fr;
     }
-    .upload-panel button {
-      border: 1px solid #f0cc73;
-      border-radius: 8px;
-      background: #f0cc73;
-      color: #151a22;
+    label { display: grid; gap: 6px; color: var(--text); font-weight: 600; }
+    input, select, button {
+      width: 100%;
+      min-height: var(--tap);
+      border-radius: 12px;
+      font: inherit;
+    }
+    input, select {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      background: #081226;
+      color: var(--text);
+    }
+    input[type="file"] {
+      padding: 8px;
+      max-width: 100%;
+    }
+    .upload-actions {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr;
+      margin-top: 12px;
+    }
+    button {
+      border: 1px solid var(--blue);
+      background: linear-gradient(180deg, #19b4ff, #0088d6);
+      color: #041018;
       cursor: pointer;
       font-weight: 700;
-      min-height: 42px;
-      padding: 8px 14px;
+      padding: 10px 14px;
     }
-    .upload-panel button.secondary {
+    button.secondary {
       background: transparent;
-      color: #f0cc73;
+      color: var(--cyan);
+      border-color: var(--cyan);
     }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    a { color: var(--cyan); }
+    .muted { color: var(--muted); }
+    .error { color: var(--danger); }
     .drop-zone {
-      border: 1px dashed #71819a;
-      border-radius: 10px;
+      border: 1px dashed rgba(34, 211, 238, 0.55);
+      border-radius: 12px;
       margin-top: 12px;
       padding: 18px;
       text-align: center;
-      color: #c9d3e4;
+      color: var(--muted);
+      min-height: var(--tap);
     }
-    .drop-zone.dragging { border-color: #f0cc73; background: #26303e; }
+    .drop-zone.dragging { border-color: var(--blue); background: rgba(0, 168, 255, 0.12); }
+    .library-table { width: 100%; border-collapse: collapse; }
+    .library-table th, .library-table td {
+      text-align: left;
+      padding: 12px 10px;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    .library-table th { color: var(--cyan); border-bottom: 1px solid var(--line); }
+    .library-table td { border-bottom: 1px solid rgba(0, 168, 255, 0.16); }
+    .file-cards { display: none; gap: 10px; }
+    .file-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(4, 9, 20, 0.55);
+    }
+    .file-card a, .file-card strong { font-size: 1.02rem; }
+    .file-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .file-meta span { display: block; color: var(--muted); font-size: 12px; }
+    .empty-state { color: var(--muted); padding: 8px 0; }
+    footer.site-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 8px 4px 0;
+    }
+    @media (min-width: 760px) {
+      .wrap { padding: 24px; }
+      h1 { font-size: 1.7rem; }
+      .brand-logo { width: 76px; height: 76px; }
+      .controls, .upload-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .upload-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+      .upload-actions { grid-template-columns: 1fr 1fr; }
+    }
+    @media (min-width: 1100px) {
+      .controls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 759px) {
+      .library-table { display: none; }
+      .file-cards { display: grid; }
+      .ace-badge span { display: none; }
+    }
   </style>
 </head>
 <body>
-<main>
-  <h1>JF LIFE Library Index</h1>
-  <p>Generated from <code>Organisation/latest/File-Library-Manifest.json</code>.</p>
-  <div class="pills">
-    <span id="totalFiles" class="pill">0 files</span>
-    <span id="totalSize" class="pill">0 B</span>
-    <span id="visibleCount" class="pill">0 visible</span>
+  <div class="wrap">
+    <header class="brand-bar">
+      <img class="brand-logo" src="icons/jf-logo.png" width="76" height="76" alt="JF All Round Carpentry circular logo">
+      <div class="brand-copy">
+        <p class="brand-kicker">JF All Round Carpentry</p>
+        <h1>JF LIFE Library</h1>
+        <p>Private local-first index. Files stay on this device until you export or publish them.</p>
+      </div>
+      <div class="ace-badge" title="Ace, JF LIFE mascot">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Ace the grey Staffy mascot badge">
+          <circle cx="32" cy="32" r="30" fill="#0c1730" stroke="#22d3ee" stroke-width="2"/>
+          <ellipse cx="32" cy="36" rx="16" ry="14" fill="#9aa3ad"/>
+          <ellipse cx="18" cy="24" rx="7" ry="10" fill="#8b949e" transform="rotate(-20 18 24)"/>
+          <ellipse cx="46" cy="24" rx="7" ry="10" fill="#8b949e" transform="rotate(20 46 24)"/>
+          <circle cx="26" cy="34" r="2.2" fill="#040914"/>
+          <circle cx="38" cy="34" r="2.2" fill="#040914"/>
+          <ellipse cx="32" cy="40" rx="3.2" ry="2.2" fill="#6b7280"/>
+          <path d="M26 45c3 3 9 3 12 0" fill="none" stroke="#040914" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span>Ace</span>
+      </div>
+    </header>
+
+    <section class="panel" aria-label="Library summary">
+      <div class="pills">
+        <span id="totalFiles" class="pill">0 files</span>
+        <span id="totalSize" class="pill">0 B</span>
+        <span id="visibleCount" class="pill">0 visible</span>
+      </div>
+      <p id="status" class="muted" style="margin: 12px 0 0;">Loading manifest...</p>
+    </section>
+
+    <section class="panel upload-panel" aria-label="Add JF LIFE sources">
+      <h2>Add JF LIFE sources</h2>
+      <p>Organise files in this browser or app first. Choose a source label, then select files or a folder.</p>
+      <div class="upload-grid">
+        <label>Source label
+          <input id="sourceLabel" value="Phone upload" placeholder="D drive, iCloud, ChatGPT, Phone">
+        </label>
+        <label>Add files
+          <input id="filePicker" type="file" multiple disabled>
+        </label>
+        <label>Open a folder
+          <input id="folderPicker" type="file" webkitdirectory directory multiple disabled>
+        </label>
+      </div>
+      <div class="upload-actions">
+        <button id="exportManifest" type="button" class="secondary">Export manifest</button>
+        <button id="clearUploads" type="button" class="secondary" disabled>Clear local uploads</button>
+      </div>
+      <div id="dropZone" class="drop-zone">
+        Drop files here (desktop browser)
+      </div>
+      <p id="uploadStatus" role="status" hidden></p>
+    </section>
+
+    <section class="panel" aria-label="Search and filter library">
+      <h2>Find files</h2>
+      <div class="controls">
+        <label>Find file or path
+          <input id="search" type="search" placeholder="Name, folder, source, hash">
+        </label>
+        <label>Area
+          <select id="areaFilter">
+            <option value="all">All</option>
+            <option value="Business">Business</option>
+            <option value="Personal">Personal</option>
+            <option value="Course">Course</option>
+            <option value="Needs-review">Needs-review</option>
+          </select>
+        </label>
+        <label>Source label
+          <select id="sourceFilter">
+            <option value="all">All</option>
+          </select>
+        </label>
+        <label>Open a local manifest
+          <input id="manifestPicker" type="file" accept=".json,application/json">
+        </label>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Library files">
+      <h2>Library</h2>
+      <p class="muted">Colour accents mark linked files. Search and filters update this list immediately.</p>
+      <div id="emptyLibrary" class="empty-state">No files to show yet.</div>
+      <div id="fileCards" class="file-cards"></div>
+      <div class="scroll">
+        <table class="library-table">
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Area</th>
+              <th>Source</th>
+              <th>Size</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>JF LIFE · local-first library</span>
+      <span>Built with AiAce</span>
+    </footer>
   </div>
-
-  <div class="controls">
-    <label>Find file or path
-      <input id="search" type="search" placeholder="Name, folder, source, hash">
-    </label>
-    <label>Area
-      <select id="areaFilter">
-        <option value="all">All</option>
-        <option value="Business">Business</option>
-        <option value="Personal">Personal</option>
-        <option value="Course">Course</option>
-        <option value="Needs-review">Needs-review</option>
-      </select>
-    </label>
-    <label>Source label
-      <select id="sourceFilter">
-        <option value="all">All</option>
-      </select>
-    </label>
-    <label>Open a local manifest
-      <input id="manifestPicker" type="file" accept=".json,application/json">
-    </label>
-  </div>
-
-  <section class="upload-panel" aria-label="Add JF LIFE sources">
-    <h2>Add JF LIFE sources</h2>
-    <p>Files stay in this browser/app until you export or publish them. Choose a
-      source label, then select files or a folder.</p>
-    <div class="upload-grid">
-      <label>Source label
-        <input id="sourceLabel" value="Phone upload" placeholder="D drive, iCloud, ChatGPT, Phone">
-      </label>
-      <label>Add files
-        <input id="filePicker" type="file" multiple disabled>
-      </label>
-      <label>Open a folder
-        <input id="folderPicker" type="file" webkitdirectory directory multiple disabled>
-      </label>
-      <button id="exportManifest" type="button" class="secondary">Export manifest</button>
-      <button id="clearUploads" type="button" class="secondary" disabled>Clear local uploads</button>
-    </div>
-    <div id="dropZone" class="drop-zone">
-      Drop files here (desktop browser)
-    </div>
-    <p id="uploadStatus" role="status" hidden></p>
-  </section>
-
-  <p id="status" class="muted">Loading manifest...</p>
-
-  <div class="scroll">
-    <table>
-      <thead>
-      <tr>
-        <th>File</th>
-        <th>Area</th>
-        <th>Source</th>
-        <th>Size</th>
-        <th>Status</th>
-      </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
-</main>
 
 <script>
   const manifestCandidates = [
@@ -148,6 +336,8 @@
     "Organisation/latest/File-Library-Manifest.json"
   ];
   const rowsElement = document.getElementById("rows");
+  const fileCards = document.getElementById("fileCards");
+  const emptyLibrary = document.getElementById("emptyLibrary");
   const searchInput = document.getElementById("search");
   const areaFilter = document.getElementById("areaFilter");
   const sourceFilter = document.getElementById("sourceFilter");
@@ -203,6 +393,10 @@
     parent.appendChild(element);
   }
 
+  function fileHref(item) {
+    return item._blob ? URL.createObjectURL(item._blob) : getLinkedTarget(item);
+  }
+
   function render() {
     const q = searchInput.value.trim().toLowerCase();
     const area = areaFilter.value;
@@ -210,6 +404,7 @@
     let visible = 0;
 
     rowsElement.innerHTML = "";
+    fileCards.innerHTML = "";
     records.forEach((item) => {
       const textBlob = `${item.relative_path} ${item.target_path} ${item.source_label} ${item.sha256}`.toLowerCase();
       const matchesSearch = !q || textBlob.includes(q);
@@ -218,13 +413,12 @@
       if (!matchesSearch || !matchesArea || !matchesSource) return;
 
       visible += 1;
-      const row = document.createElement("tr");
       const status = item.deduplicated_to ? `Deduplicated to ${item.deduplicated_to}` : "Linked";
+      const href = fileHref(item);
+      const fileName = (item.relative_path || "").split("/").pop();
+
+      const row = document.createElement("tr");
       const fileCell = document.createElement("td");
-      const href = item._blob
-        ? URL.createObjectURL(item._blob)
-        : getLinkedTarget(item);
-      const fileName = item.relative_path.split("/").pop();
       if (href) {
         const link = document.createElement("a");
         link.href = href;
@@ -235,15 +429,41 @@
       }
       addText(fileCell, item.relative_path, "muted");
       row.appendChild(fileCell);
-      const values = [item.area, item.source_label, formatBytes(item.size_bytes), status];
-      values.forEach((value) => {
+      [item.area, item.source_label, formatBytes(item.size_bytes), status].forEach((value) => {
         const cell = document.createElement("td");
         cell.textContent = value;
         row.appendChild(cell);
       });
       rowsElement.appendChild(row);
+
+      const card = document.createElement("article");
+      card.className = "file-card";
+      if (href) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = fileName;
+        card.appendChild(link);
+      } else {
+        const title = document.createElement("strong");
+        title.textContent = fileName;
+        card.appendChild(title);
+      }
+      addText(card, item.relative_path, "muted");
+      const meta = document.createElement("div");
+      meta.className = "file-meta";
+      [["Area", item.area], ["Source", item.source_label], ["Size", formatBytes(item.size_bytes)], ["Status", status]].forEach(([label, value]) => {
+        const block = document.createElement("div");
+        const caption = document.createElement("span");
+        caption.textContent = label;
+        block.appendChild(caption);
+        block.appendChild(document.createTextNode(value || ""));
+        meta.appendChild(block);
+      });
+      card.appendChild(meta);
+      fileCards.appendChild(card);
     });
 
+    emptyLibrary.hidden = visible > 0;
     document.getElementById("visibleCount").textContent = `${visible} visible`;
     statusEl.textContent = `${visible} of ${records.length} files shown`;
     statusEl.className = "muted";
@@ -278,6 +498,7 @@
     }
     statusEl.textContent = "Manifest not found. Run the linker, or choose File-Library-Manifest.json above.";
     statusEl.className = "error";
+    emptyLibrary.hidden = false;
   }
 
   function openUploadDb() {
