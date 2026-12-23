@@ -48,6 +48,19 @@ test("denial and explicit no-store evict prior index", async () => {
     assert.equal((await h.request(index)).type, "error");
   }
 });
+test("no-store HTML sign-in evicts prior index regardless of content type", async () => {
+  const h = harness();
+  h.set(() => json("old")); await h.request(index);
+  h.set(() => new Response("<html>sign in</html>", {
+    status: 200,
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+  }));
+  const online = await h.request(index);
+  assert.equal(online.status, 200);
+  assert.match(await online.text(), /sign in/);
+  h.set(() => { throw new Error("offline"); });
+  assert.equal((await h.request(index)).type, "error");
+});
 test("does not intercept documents, other origins, queries or writes", () => {
   const h = harness();
   for (const [url, method] of [[root + "receipt.pdf"], ["https://other.example/a.json"],
