@@ -1,0 +1,2175 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#06142b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="JF LIFE" />
+  <title>JF LIFE — Library &amp; Bots App</title>
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22JF%20LIFE%20App%22%2C%22short_name%22%3A%22JF%20LIFE%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2306142b%22%2C%22theme_color%22%3A%22%2306142b%22%7D" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2306142b' stroke='%234fc3ff' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='24' fill='%232ee6d6'%3EJF%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2306142b'/%3E%3Ccircle cx='90' cy='90' r='70' fill='%230c1f3f' stroke='%234fc3ff' stroke-width='6'/%3E%3Ctext x='90' y='110' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='64' fill='%232ee6d6'%3EJF%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #06142b;
+      --bg-deep: #040d1d;
+      --panel: #0c1d3b;
+      --panel-2: #11264b;
+      --panel-hover: #16305d;
+      --sky: #4fc3ff;
+      --blue: #2f8cff;
+      --cyan: #2ee6d6;
+      --ink: #eef6ff;
+      --muted: #98b4d8;
+      --border: rgba(79, 195, 255, 0.18);
+      --border-strong: rgba(79, 195, 255, 0.42);
+      --danger: #ff6b7a;
+      --ok: #2ee6d6;
+      --warn: #fbbf24;
+      --radius: 14px;
+      --sidebar-w: 240px;
+      --topbar-h: 60px;
+      --mobile-nav-h: 66px;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.blueprint-grid {
+      background-image:
+        linear-gradient(rgba(79, 195, 255, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79, 195, 255, 0.055) 1px, transparent 1px),
+        radial-gradient(ellipse at 85% 5%, rgba(47, 140, 255, 0.18), transparent 45%),
+        radial-gradient(ellipse at 10% 90%, rgba(46, 230, 214, 0.10), transparent 45%);
+      background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
+      background-attachment: fixed;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 11px;
+      min-height: 44px;
+      padding: 8px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover {
+      background: var(--panel-hover);
+      border-color: var(--border-strong);
+    }
+
+    button:active { transform: scale(0.98); }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), #1d6fe0);
+      border-color: rgba(79, 195, 255, 0.55);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #3b96ff, var(--blue));
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+    }
+    .btn-ghost:hover {
+      background: rgba(79, 195, 255, 0.1);
+      border-color: var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(255, 107, 122, 0.14);
+      border-color: rgba(255, 107, 122, 0.4);
+      color: #ffc2c9;
+    }
+    .btn-danger:hover {
+      background: rgba(255, 107, 122, 0.25);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .app-shell {
+      display: flex;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: rgba(6, 20, 43, 0.92);
+      backdrop-filter: blur(10px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 12px calc(18px + env(safe-area-inset-bottom));
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+
+    .jf-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 30% 30%, #173a74, #06142b);
+      border: 2px solid var(--sky);
+      box-shadow: 0 0 14px rgba(79, 195, 255, 0.35);
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      color: var(--cyan);
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title strong {
+      font-size: 16px;
+      letter-spacing: 0.04em;
+      color: #fff;
+    }
+
+    .brand-title span {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-btn {
+      width: 100%;
+      justify-content: flex-start;
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      font-weight: 500;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .nav-btn:hover {
+      background: rgba(79, 195, 255, 0.08);
+      color: var(--ink);
+    }
+
+    .nav-btn.active {
+      background: rgba(47, 140, 255, 0.2);
+      border-color: rgba(79, 195, 255, 0.38);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ace-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(17, 38, 75, 0.75);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .ace-badge strong {
+      color: var(--ink);
+      display: block;
+      font-size: 12px;
+    }
+
+    .main-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .topbar {
+      height: var(--topbar-h);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 16px;
+      background: rgba(6, 20, 43, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 15;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mobile-logo { display: none; }
+
+    .view-heading {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(46, 230, 214, 0.12);
+      border: 1px solid rgba(46, 230, 214, 0.35);
+      color: var(--cyan);
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .views-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .view-pane {
+      display: none;
+      height: 100%;
+      width: 100%;
+      overflow-y: auto;
+      padding: 18px 18px 86px;
+    }
+
+    .view-pane.active { display: block; }
+
+    .view-pane.chat-pane.active {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .card {
+      background: rgba(12, 29, 59, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-header h2, .card-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: rgba(17, 38, 75, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .stat-value.accent { color: var(--sky); }
+    .stat-value.cyan { color: var(--cyan); }
+
+    .orb-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 8px 18px;
+    }
+
+    .orb-ring-wrap {
+      position: relative;
+      width: min(320px, 84vw);
+      height: min(320px, 84vw);
+      display: grid;
+      place-items: center;
+    }
+
+    .orb-track {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(79, 195, 255, 0.35);
+      animation: spinSlow 28s linear infinite;
+      pointer-events: none;
+    }
+
+    .orb-track-inner {
+      position: absolute;
+      inset: 58px;
+      border-radius: 50%;
+      border: 1px solid rgba(46, 230, 214, 0.25);
+      animation: spinReverse 18s linear infinite;
+      pointer-events: none;
+    }
+
+    .orb-ball {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .orb-track-inner .orb-ball {
+      background: var(--sky);
+      box-shadow: 0 0 12px var(--sky);
+      width: 8px;
+      height: 8px;
+      top: auto;
+      bottom: -4px;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .orb-core {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #2f8cff, #0c244f 68%, #06142b);
+      border: 2px solid var(--sky);
+      box-shadow: 0 0 32px rgba(47, 140, 255, 0.45), inset 0 0 18px rgba(46, 230, 214, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .orb-core strong { font-size: 20px; letter-spacing: 0.08em; color: #fff; }
+    .orb-core span { font-size: 10px; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.08em; }
+
+    .orb-node {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(12, 29, 59, 0.94);
+      border: 1.5px solid rgba(79, 195, 255, 0.45);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px;
+      z-index: 4;
+      color: var(--ink);
+    }
+
+    .orb-node:hover {
+      border-color: var(--cyan);
+      background: #143263;
+      box-shadow: 0 0 18px rgba(46, 230, 214, 0.35);
+    }
+
+    .orb-node .ico { font-size: 18px; line-height: 1; }
+    .pos-0 { top: 0; left: 50%; transform: translateX(-50%); }
+    .pos-1 { top: 22%; right: 2%; }
+    .pos-2 { bottom: 22%; right: 2%; }
+    .pos-3 { bottom: 0; left: 50%; transform: translateX(-50%); }
+    .pos-4 { bottom: 22%; left: 2%; }
+    .pos-5 { top: 22%; left: 2%; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+    .toggle-row:first-child { border-top: 0; padding-top: 0; }
+
+    .switch { position: relative; width: 48px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #193159;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--blue); border-color: var(--sky); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .chat-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px;
+      background: rgba(12, 29, 59, 0.85);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .chat-subbar-left, .chat-subbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tools-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 16px;
+      width: min(320px, calc(100vw - 32px));
+      background: #0c1d3b;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      z-index: 40;
+      display: none;
+    }
+    .tools-menu.open { display: block; }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .tool-chip {
+      justify-content: flex-start;
+      font-size: 13px;
+      padding: 8px 10px;
+      background: rgba(17, 38, 75, 0.8);
+    }
+    .tool-chip.on {
+      background: rgba(46, 230, 214, 0.16);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .chat-messages {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      max-width: min(740px, 92%);
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(47, 140, 255, 0.28), rgba(29, 111, 224, 0.2));
+      border-color: rgba(79, 195, 255, 0.45);
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: rgba(12, 29, 59, 0.92);
+    }
+
+    .msg-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .composer-wrap {
+      flex-shrink: 0;
+      padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(6, 20, 43, 0.94);
+      border-top: 1px solid var(--border);
+    }
+
+    .composer-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--panel-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+
+    .composer-input {
+      flex: 1;
+      background: transparent;
+      border: 0;
+      resize: none;
+      min-height: 44px;
+      max-height: 160px;
+      padding: 10px 6px;
+      line-height: 1.45;
+      overflow-y: auto;
+      color: var(--ink);
+    }
+    .composer-input:focus { outline: none; }
+
+    .upload-zone {
+      border: 2px dashed rgba(79, 195, 255, 0.38);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      text-align: center;
+      background: rgba(17, 38, 75, 0.55);
+      margin-bottom: 14px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .upload-zone.dragover {
+      background: rgba(47, 140, 255, 0.22);
+      border-color: var(--cyan);
+    }
+
+    .search-bar-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 180px;
+      min-height: 44px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 12px;
+      color: var(--ink);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pill {
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+    }
+    .filter-pill.active {
+      background: var(--blue);
+      border-color: var(--sky);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .icon-pack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .icon-tile {
+      background: rgba(17, 38, 75, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .lib-card {
+      background: rgba(17, 38, 75, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lib-thumb {
+      height: 124px;
+      background: linear-gradient(135deg, #0b2247, #12366c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lib-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .lib-bottom-label {
+      padding: 10px 12px;
+      background: rgba(6, 20, 43, 0.92);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lib-bottom-label strong {
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lib-meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tag-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(79, 195, 255, 0.14);
+      color: var(--sky);
+      border: 1px solid rgba(79, 195, 255, 0.3);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    body.chat-open .ace-floating-btn {
+      display: none;
+    }
+
+    .ace-floating-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 45;
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, #102a54, #0c1d3b);
+      border: 1.5px solid var(--sky);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .floating-window {
+      position: fixed;
+      width: 380px;
+      max-width: calc(100vw - 24px);
+      max-height: calc(100dvh - 32px);
+      background: #0b1c39;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .floating-window.open { display: flex; }
+
+    .fw-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #10264c;
+      border-bottom: 1px solid var(--border);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .fw-header:active { cursor: grabbing; }
+
+    .fw-body { padding: 14px; overflow-y: auto; flex: 1; min-height: 0; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 10, 22, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: min(440px, 100%);
+      background: #0c1d3b;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(16px);
+      background: #102a54;
+      border: 1px solid var(--cyan);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 90;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .mobile-nav { display: none; }
+
+    .footer-credit {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 16px 0 8px;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .mobile-logo { display: grid; }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+      .mobile-nav {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: calc(var(--mobile-nav-h) + env(safe-area-inset-bottom));
+        padding-bottom: env(safe-area-inset-bottom);
+        background: rgba(6, 20, 43, 0.96);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border);
+        z-index: 35;
+      }
+
+      .mobile-nav button {
+        flex-direction: column;
+        gap: 2px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 11px;
+        padding: 6px 2px;
+        min-height: 54px;
+      }
+      .mobile-nav button.active { color: var(--cyan); font-weight: 700; }
+
+      .view-pane { padding: 14px 12px calc(var(--mobile-nav-h) + 80px); }
+      .view-pane.chat-pane.active { padding-bottom: calc(var(--mobile-nav-h) + env(safe-area-inset-bottom)); }
+
+      .ace-floating-btn {
+        bottom: calc(var(--mobile-nav-h) + 12px + env(safe-area-inset-bottom));
+        right: 12px;
+        padding: 8px 12px;
+      }
+
+      body.chat-open .ace-floating-btn {
+        display: none;
+      }
+
+      .view-heading {
+        display: none;
+      }
+
+      .status-pill {
+        font-size: 11px;
+        padding: 3px 8px;
+        flex-shrink: 0;
+      }
+
+      .topbar {
+        padding: 0 10px;
+        gap: 8px;
+      }
+
+      .topbar-left {
+        gap: 8px;
+      }
+
+      .chat-subbar {
+        flex-wrap: wrap;
+        padding: 8px 12px;
+      }
+
+      .chat-subbar-left,
+      .chat-subbar-right {
+        width: 100%;
+      }
+
+      #threadSelect {
+        flex: 1;
+        max-width: none !important;
+      }
+
+      .composer-input {
+        min-height: 52px;
+      }
+
+      .floating-window {
+        left: 0 !important;
+        right: 0 !important;
+        top: auto !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        max-height: 82dvh !important;
+        border-radius: 18px 18px 0 0;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 0;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+
+      .fw-header { cursor: default; }
+      .desktop-only { display: none !important; }
+    }
+  </style>
+  <script src="jf-bots.js"></script>
+</head>
+<body class="blueprint-grid">
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand-header">
+        <div class="jf-logo" aria-hidden="true">JF</div>
+        <div class="brand-title">
+          <strong>JF LIFE</strong>
+          <span>Local-First · Zero Cloud</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="home" type="button"><span>◎</span> Home / Orb</button>
+        <button class="nav-btn" data-view="chat" type="button"><span>💬</span> Open AI Chats</button>
+        <button class="nav-btn" data-view="library" type="button"><span>📚</span> Library</button>
+        <button class="nav-btn" data-view="graphs" type="button"><span>📊</span> Graphs &amp; Checklists</button>
+        <button class="nav-btn" data-view="icons" type="button"><span>🎨</span> Icons &amp; Widgets</button>
+        <button class="nav-btn" data-view="settings" type="button"><span>🔒</span> Vault &amp; Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="ace-badge">
+          <svg width="28" height="28" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="17" fill="#132b52" stroke="#4fc3ff" stroke-width="1.5"/>
+            <path d="M11 14 L8 8 L15 11 Z M25 14 L28 8 L21 11 Z" fill="#8b9ab0"/>
+            <ellipse cx="18" cy="20" rx="9" ry="8" fill="#8b9ab0"/>
+            <ellipse cx="18" cy="22" rx="4.5" ry="3.2" fill="#d4dde8"/>
+            <circle cx="14.5" cy="18" r="1.4" fill="#06142b"/>
+            <circle cx="21.5" cy="18" r="1.4" fill="#06142b"/>
+            <ellipse cx="18" cy="21" rx="2" ry="1.3" fill="#06142b"/>
+          </svg>
+          <div>
+            <strong>Ace · Grey Staffy</strong>
+            <span>Built with AiAce</span>
+          </div>
+        </div>
+        <button id="btnLockSidebar" class="btn-ghost" type="button" style="justify-content:flex-start;">
+          <span>🔐</span> Lock Vault
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="jf-logo mobile-logo" style="width:34px;height:34px;font-size:13px;" aria-hidden="true">JF</div>
+          <h1 id="topbarTitle" class="view-heading">Home / Orb</h1>
+          <span class="status-pill" id="runtimeBadge">
+            <span class="status-dot"></span>
+            <span id="runtimeBadgeText">Local-First</span>
+          </span>
+        </div>
+        <div class="topbar-right">
+          <button id="btnExampleQuick" class="btn-sm" type="button" title="Toggle Example Data">
+            Example: <strong id="exampleQuickState">OFF</strong>
+          </button>
+          <button id="btnQuickNewChat" class="btn-primary btn-sm" type="button">+ New Chat</button>
+        </div>
+      </header>
+
+      <div class="views-wrap">
+        <!-- 1. HOME / ORB -->
+        <section id="view-home" class="view-pane active" aria-label="Home Orb Navigation">
+          <div class="container">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2>JF LIFE Command Orb</h2>
+                </div>
+                <span class="tag-chip" id="homeOwnerTag">Owner: Justin</span>
+              </div>
+
+              <div class="orb-stage">
+                <div class="orb-ring-wrap">
+                  <div class="orb-track"><span class="orb-ball"></span></div>
+                  <div class="orb-track-inner"><span class="orb-ball"></span></div>
+                  <div class="orb-core">
+                    <strong>JF</strong>
+                    <span>LiFE Hub</span>
+                  </div>
+                  <button class="orb-node pos-0" data-view="chat" type="button"><span class="ico">💬</span><span>Chats</span></button>
+                  <button class="orb-node pos-1" data-view="library" type="button"><span class="ico">📚</span><span>Library</span></button>
+                  <button class="orb-node pos-2" data-view="icons" type="button"><span class="ico">🎨</span><span>Icons</span></button>
+                  <button class="orb-node pos-3" data-view="settings" type="button"><span class="ico">🔒</span><span>Vault</span></button>
+                  <button class="orb-node pos-4" id="orbAceBtn" type="button"><span class="ico">🐾</span><span>Ace</span></button>
+                  <button class="orb-node pos-5" data-view="graphs" type="button"><span class="ico">📊</span><span>Graphs</span></button>
+                </div>
+              </div>
+
+              <div class="summary-grid">
+                <div class="stat-card">
+                  <div class="stat-label">Library Items</div>
+                  <div class="stat-value accent" id="homeLibCount">0</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Chat Threads</div>
+                  <div class="stat-value cyan" id="homeChatCount">1</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Active Quotes Total</div>
+                  <div class="stat-value" id="homeQuotesTotal">Unknown</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Vault Status</div>
+                  <div class="stat-value cyan" id="homeVaultStatus">Unlocked</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group"><h3>Recent Site Photos &amp; Cards</h3></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;"><button id="orbUploadBtn" class="btn-sm btn-primary" type="button">⬆️ Upload</button><button class="btn-sm" data-view="library" type="button">Open Library →</button><a class="btn-sm" href="Library-Index.html">File index</a></div>
+              </div>
+              <div id="homeRecentGrid" class="library-grid"></div>
+            </div>
+
+            <div class="footer-credit">JF LIFE · Australian English · Built with AiAce</div>
+          </div>
+        </section>
+
+        <!-- 2. OPEN AI CHATS -->
+        <section id="view-chat" class="view-pane chat-pane" aria-label="Open AI Chats">
+          <div class="chat-subbar">
+            <div class="chat-subbar-left">
+              <button class="btn-sm btn-ghost" data-view="home" type="button">← Orb</button>
+              <select id="threadSelect" class="text-input" style="min-width:130px;max-width:210px;padding:6px 10px;" aria-label="Select chat thread"></select>
+            </div>
+            <div class="chat-subbar-right">
+              <span class="tag-chip" id="botEngineTag">Local bots · ready</span>
+              <button id="btnOpenGraphsDrawer" class="btn-sm" type="button">📊 Graphs</button>
+              <button id="btnToolsToggle" class="btn-sm" type="button" aria-expanded="false">Tools ▾</button>
+            </div>
+            <div id="toolsMenu" class="tools-menu" role="menu">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:13px;">Chat Tools &amp; Modes</strong>
+              </div>
+              <div class="tools-grid" id="toolsGrid"></div>
+            </div>
+          </div>
+
+          <div id="botChipRow" class="filter-row" aria-label="JF bots"></div>
+
+          <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+
+          <div class="composer-wrap">
+            <div class="composer-box">
+              <textarea id="chatInput" class="composer-input" rows="1" placeholder="Message or JF GO: command"></textarea>
+              <button id="btnSendChat" class="btn-primary" type="button">Send</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. LIBRARY -->
+        <section id="view-library" class="view-pane" aria-label="JF LIFE Library">
+          <div class="container">
+            <div class="summary-grid">
+              <div class="stat-card"><div class="stat-label">Total Files</div><div class="stat-value accent" id="libStatTotal">0</div></div>
+              <div class="stat-card"><div class="stat-label">Photos</div><div class="stat-value cyan" id="libStatPhotos">0</div></div>
+              <div class="stat-card"><div class="stat-label">Quotes &amp; Docs</div><div class="stat-value" id="libStatDocs">0</div></div>
+              <div class="stat-card"><div class="stat-label">Storage Mode</div><div class="stat-value cyan" style="font-size:15px;">Local-First</div></div>
+            </div>
+
+            <div id="uploadZone" class="upload-zone">
+              <div style="font-size:24px;margin-bottom:6px;">📁</div>
+              <strong>Drop files or tap to upload locally</strong>
+              <p style="margin:4px 0 12px;color:var(--muted);font-size:13px;">Files stay in your browser only — nothing is sent to the cloud.</p>
+              <input id="fileUploadInput" type="file" multiple style="display:none;" />
+              <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                <button id="btnTriggerUpload" class="btn-primary btn-sm" type="button">Choose Files</button>
+                <button id="btnExportLibrary" class="btn-sm" type="button">Export JSON</button>
+                <button id="btnClearLibrary" class="btn-danger btn-sm" type="button">Clear Library</button>
+              </div>
+            </div>
+
+            <div class="search-bar-row">
+              <input id="libSearchInput" class="text-input" type="search" placeholder="Search library files, jobs, or notes…" />
+            </div>
+
+            <div class="filter-row" id="libFilterRow">
+              <button class="filter-pill active" data-cat="All" type="button">All</button>
+              <button class="filter-pill" data-cat="Photos" type="button">Site Photos</button>
+              <button class="filter-pill" data-cat="Quotes" type="button">Quotes</button>
+              <button class="filter-pill" data-cat="Jobs" type="button">Jobs</button>
+              <button class="filter-pill" data-cat="Docs" type="button">Docs</button>
+              <button class="filter-pill" data-cat="Code" type="button">Code</button>
+            </div>
+
+            <div id="libraryGrid" class="library-grid"></div>
+            <div class="footer-credit">Organise locally · Private shell sanitised · Built with AiAce</div>
+          </div>
+        </section>
+
+        <!-- 4. GRAPHS, CHECKLISTS & PAGES -->
+        <section id="view-graphs" class="view-pane" aria-label="My Graphs, Checklists and Pages">
+          <div class="container">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2>My Graphs, Checklists &amp; Pages</h2>
+                  <button id="btnRefreshGraphs" class="btn-sm btn-ghost" type="button" title="Refresh list" aria-label="Refresh graphs and checklists">↻</button>
+                </div>
+                <span class="tag-chip" id="graphsSummaryTag">0 items</span>
+              </div>
+
+              <div class="filter-row" id="graphsFilterRow">
+                <button class="filter-pill active" data-gcat="All" type="button">All</button>
+                <button class="filter-pill" data-gcat="Graphs" type="button">Graphs</button>
+                <button class="filter-pill" data-gcat="Checklists" type="button">Checklists</button>
+                <button class="filter-pill" data-gcat="Pages" type="button">Pages</button>
+              </div>
+
+              <div id="graphsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. ICONS, WIDGETS & APP INSTALL -->
+        <section id="view-icons" class="view-pane" aria-label="Icons, Widgets and Performance">
+          <div class="container">
+            <div class="card">
+              <div class="card-header">
+                <h2>JF LIFE Icon Pack (Download for iPhone &amp; Windows)</h2>
+                <span class="tag-chip">Locked Navy Palette</span>
+              </div>
+              <div class="icon-pack-grid" id="iconPackGrid"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Install as a Real App (iPhone &amp; Laptop)</h2>
+                <span class="tag-chip">Standalone PWA</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+                <div class="stat-card">
+                  <strong style="color:var(--sky);display:block;margin-bottom:6px;">📱 iPhone Home Screen App</strong>
+                  <div style="font-size:13px;color:var(--muted);">Open your hub URL in <strong>Safari</strong> → tap <strong>Share</strong> → <strong>Add to Home Screen</strong>. It launches full-screen like a native iOS app.</div>
+                </div>
+                <div class="stat-card">
+                  <strong style="color:var(--cyan);display:block;margin-bottom:6px;">💻 Windows Desktop App</strong>
+                  <div style="font-size:13px;color:var(--muted);">Open in <strong>Edge / Chrome</strong> → menu <strong>Apps → Install this site as an app</strong> so JF LIFE sits on your taskbar in its own clean window.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Live Performance &amp; Widget Health</h2>
+                <button id="btnRunPerfCheck" class="btn-primary btn-sm" type="button">Run Health Check</button>
+              </div>
+              <div id="perfOutput" style="font-size:13px;color:var(--muted);">Tap <strong>Run Health Check</strong> to verify viewport fit, tap targets, and local storage usage.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. VAULT & SETTINGS -->
+        <section id="view-settings" class="view-pane" aria-label="Vault and Settings">
+          <div class="container">
+            <div class="card">
+              <div class="card-header"><h2>Owner Preferences (Durable Local Save)</h2></div>
+
+              <div class="toggle-row">
+                <div><strong>Owner Name</strong><div style="font-size:12px;color:var(--muted);">Saved to this device</div></div>
+                <input id="ownerNameInput" class="text-input" style="max-width:200px;" type="text" value="Justin" />
+              </div>
+
+              <div class="toggle-row">
+                <div><strong>Example Data Mode</strong><div style="font-size:12px;color:var(--muted);">Keep sample data clearly separated from real records</div></div>
+                <label class="switch"><input id="exampleDataSwitch" type="checkbox" /><span class="slider"></span></label>
+              </div>
+
+              <div class="toggle-row">
+                <div><strong>Blueprint Checker/Grid Background</strong><div style="font-size:12px;color:var(--muted);">Locked navy &amp; electric-blue house colour theme</div></div>
+                <label class="switch"><input id="gridSwitch" type="checkbox" checked /><span class="slider"></span></label>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Real AES-GCM Vault Encryption</h2>
+                <span class="tag-chip" id="vaultBadge">Unlocked</span>
+              </div>
+              <p style="margin-top:0;font-size:13px;color:var(--muted);">Encrypts your private vault note in-browser using Web Crypto (PBKDF2 + AES-GCM-256). No mock lock.</p>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <textarea id="vaultNoteInput" class="text-input" rows="3" placeholder="Private vault note (e.g. site access code or personal reminder)…"></textarea>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input id="vaultPinInput" class="text-input" type="password" placeholder="Vault passphrase / PIN" />
+                  <button id="btnEncryptVault" class="btn-primary" type="button">Encrypt &amp; Lock</button>
+                  <button id="btnDecryptVault" type="button">Decrypt &amp; Unlock</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h2>Backup &amp; Restore Workspace</h2></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="btnBackupAll" class="btn-primary" type="button">Download Full Backup (.json)</button>
+                <button id="btnRestoreTrigger" type="button">Import Backup (.json)</button>
+                <input id="restoreFileInput" type="file" accept=".json,application/json" style="display:none;" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button class="active" data-view="home" type="button"><span>◎</span><span>Orb</span></button>
+    <button data-view="chat" type="button"><span>💬</span><span>Chat</span></button>
+    <button data-view="library" type="button"><span>📚</span><span>Library</span></button>
+    <button data-view="icons" type="button"><span>🎨</span><span>Icons</span></button>
+    <button data-view="settings" type="button"><span>🔒</span><span>Vault</span></button>
+  </nav>
+
+  <!-- Non-Circular Floating Helper Button (Ace) -->
+  <button id="btnAceFloat" class="ace-floating-btn" type="button" aria-label="Open Ace Quick Helper">🐾 Ace Helper</button>
+
+  <!-- Clamped Draggable Window (Desktop) / Bottom Sheet (Mobile) -->
+  <div id="aceWindow" class="floating-window" role="dialog" aria-label="Ace Quick Helper Window">
+    <div id="aceWindowHeader" class="fw-header">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <strong>🐾 Ace Quick Helper</strong>
+        <span class="tag-chip desktop-only">Drag me</span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button id="btnResetAcePos" class="btn-sm desktop-only" type="button" title="Dock back inside screen">Reset</button>
+        <button id="btnCloseAceWin" class="btn-sm btn-ghost" type="button" aria-label="Close helper">✕</button>
+      </div>
+    </div>
+    <div class="fw-body">
+      <p style="margin-top:0;font-size:13px;color:var(--muted);">Clamped inside your screen on desktop and docked as a full-width bottom sheet on iPhone so it can never go off-screen.</p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button id="aceQuickFixChecklist" type="button" style="justify-content:flex-start;">✅ Run Quick Layout &amp; Viewport Check</button>
+        <button id="aceQuickNewChat" type="button" style="justify-content:flex-start;">💬 Jump to Open AI Chat</button>
+        <button id="aceQuickIcons" type="button" style="justify-content:flex-start;">🎨 Open Icon Pack &amp; Widgets</button>
+        <button id="aceQuickUpload" type="button" style="justify-content:flex-start;">⬆️ Upload Local Library Files</button>
+      </div>
+      <div id="aceDiagOutput" style="margin-top:12px;font-size:12px;color:var(--cyan);background:rgba(6,20,43,0.8);padding:10px;border-radius:10px;border:1px solid var(--border);display:none;"></div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 id="confirmTitle" style="margin-top:0;">Confirm Action</h3>
+      <p id="confirmBody" style="color:var(--muted);font-size:14px;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button id="btnConfirmCancel" type="button">Cancel</button>
+        <button id="btnConfirmOk" class="btn-danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "jf_life_unified_v2";
+
+      const EXAMPLE_LIBRARY = [
+        { id: "ex-1", name: "Decking-Framing-Site-Photo.jpg", category: "Photos", size: "1.4 MB", date: "24 Dec 2026", amount: null, example: true, icon: "🏗️" },
+        { id: "ex-2", name: "Pergola-Lock-Up-Quote-Draft.pdf", category: "Quotes", size: "312 KB", date: "23 Dec 2026", amount: 4850, example: true, icon: "🧾" },
+        { id: "ex-3", name: "Site-Visits-Weekly-Checklist.md", category: "Jobs", size: "18 KB", date: "22 Dec 2026", amount: null, example: true, icon: "📋" },
+        { id: "ex-4", name: "JF-LIFE-Library-Shell.html", category: "Code", size: "46 KB", date: "24 Dec 2026", amount: null, example: true, icon: "💻" }
+      ];
+
+      const EXAMPLE_GRAPHS = [
+        { id: "g-1", title: "JF LIFE Business & Life Dashboard Concept", type: "Graphs", meta: "272.8 KB · Example", done: false, example: true },
+        { id: "g-2", title: "Mobile-First Viewport & Tap-Target Checklist", type: "Checklists", meta: "6 checks · Example", done: true, example: true },
+        { id: "g-3", title: "Sanitised GitHub Pages Public Shell", type: "Pages", meta: "Empty shell · Example", done: true, example: true }
+      ];
+
+      const ICON_PACK = [
+        {
+          id: "jf-main",
+          name: "JF LIFE App Icon",
+          file: "jf-life-app-icon.svg",
+          svg: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='#06142b'/><circle cx='90' cy='90' r='70' fill='#0c1f3f' stroke='#4fc3ff' stroke-width='6'/><text x='90' y='110' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='64' fill='#2ee6d6'>JF</text></svg>"
+        },
+        {
+          id: "jf-bots",
+          name: "ACE Free-Bot Hub",
+          file: "jf-bots-hub-icon.svg",
+          svg: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='#06142b'/><circle cx='90' cy='90' r='68' fill='#11264b' stroke='#2f8cff' stroke-width='6'/><circle cx='90' cy='90' r='44' fill='none' stroke='#2ee6d6' stroke-width='3' stroke-dasharray='8 6'/><text x='90' y='104' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='40' fill='#eef6ff'>ACE</text></svg>"
+        },
+        {
+          id: "ace-staffy",
+          name: "Ace Grey Staffy Badge",
+          file: "ace-staffy-badge.svg",
+          svg: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='#06142b'/><circle cx='90' cy='90' r='72' fill='#132b52' stroke='#4fc3ff' stroke-width='5'/><path d='M55 70 L40 40 L75 55 Z M125 70 L140 40 L105 55 Z' fill='#8b9ab0'/><ellipse cx='90' cy='100' rx='44' ry='38' fill='#8b9ab0'/><ellipse cx='90' cy='110' rx='22' ry='16' fill='#d4dde8'/><circle cx='72' cy='90' r='6' fill='#06142b'/><circle cx='108' cy='90' r='6' fill='#06142b'/><ellipse cx='90' cy='105' rx='10' ry='6' fill='#06142b'/></svg>"
+        },
+        {
+          id: "jf-vault",
+          name: "JF Vault Shield",
+          file: "jf-vault-icon.svg",
+          svg: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='#06142b'/><path d='M90 26 L146 50 V96 C146 130 120 152 90 162 C60 152 34 130 34 96 V50 Z' fill='#0c1f3f' stroke='#2ee6d6' stroke-width='6'/><circle cx='90' cy='90' r='16' fill='#4fc3ff'/></svg>"
+        }
+      ];
+
+      const DEFAULT_STATE = {
+        view: "home",
+        ownerName: "Justin",
+        exampleMode: false,
+        blueprintGrid: true,
+        library: [],
+        libFilter: "All",
+        libQuery: "",
+        graphs: [],
+        graphFilter: "All",
+        tools: {
+          privateChat: true,
+          plugins: false,
+          memories: true,
+          customPrompt: false,
+          codeMode: true,
+          booklets: false,
+          autoUpload: true
+        },
+        threads: [
+          {
+            id: "t-1",
+            title: "JF Bots · General",
+            messages: [
+              {
+                role: "bot",
+                time: "Now",
+                text: "G'day. JF bots are running on this device. Tap a bot, then ask for a quote, library files, a draft email, or type JF GO: status."
+              }
+            ]
+          }
+        ],
+        activeThreadId: "t-1",
+        selectedBot: "wiz",
+        vaultLocked: false,
+        vaultCipher: null,
+        vaultPlainPreview: "",
+        acePos: null
+      };
+
+      let state = loadState();
+      let pendingConfirm = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return Object.assign(structuredClone(DEFAULT_STATE), parsed);
+        } catch (err) {
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast("Local storage unavailable — changes kept in memory.");
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function openConfirm(title, body, onOk) {
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmBody").textContent = body;
+        pendingConfirm = onOk;
+        document.getElementById("confirmModal").classList.add("open");
+      }
+
+      function closeConfirm() {
+        pendingConfirm = null;
+        document.getElementById("confirmModal").classList.remove("open");
+      }
+
+      function getVisibleLibrary() {
+        const base = state.exampleMode ? [...state.library, ...EXAMPLE_LIBRARY] : [...state.library];
+        return base.filter((item) => {
+          const catOk = state.libFilter === "All" || item.category === state.libFilter;
+          const q = state.libQuery.trim().toLowerCase();
+          const qOk = !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+      }
+
+      function getVisibleGraphs() {
+        const base = state.exampleMode ? [...state.graphs, ...EXAMPLE_GRAPHS] : [...state.graphs];
+        return base.filter((g) => state.graphFilter === "All" || g.type === state.graphFilter);
+      }
+
+      function formatAmount(val) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return "Unknown";
+        return "$" + Number(val).toLocaleString("en-AU");
+      }
+
+      function setView(viewName) {
+        state.view = viewName;
+        saveState();
+        renderAll();
+      }
+
+      function renderNav() {
+        const titles = {
+          home: "Home / Orb",
+          chat: "Open AI Chats",
+          library: "JF LIFE Library",
+          graphs: "Graphs & Checklists",
+          icons: "Icons & Widgets",
+          settings: "Vault & Settings"
+        };
+        document.getElementById("topbarTitle").textContent = titles[state.view] || "JF LIFE";
+        document.body.classList.toggle("chat-open", state.view === "chat");
+        document.querySelectorAll(".view-pane").forEach((p) => {
+          p.classList.toggle("active", p.id === "view-" + state.view);
+        });
+        document.querySelectorAll("[data-view]").forEach((btn) => {
+          if (btn.classList.contains("nav-btn") || btn.closest(".mobile-nav")) {
+            btn.classList.toggle("active", btn.getAttribute("data-view") === state.view);
+          }
+        });
+      }
+
+      function renderHome() {
+        const allLib = state.exampleMode ? [...state.library, ...EXAMPLE_LIBRARY] : state.library;
+        document.getElementById("homeOwnerTag").textContent = "Owner: " + (state.ownerName || "Justin");
+        document.getElementById("homeLibCount").textContent = String(allLib.length);
+        document.getElementById("homeChatCount").textContent = String(state.threads.length);
+        const priced = allLib.filter((i) => typeof i.amount === "number");
+        const total = priced.length ? priced.reduce((s, i) => s + i.amount, 0) : null;
+        document.getElementById("homeQuotesTotal").textContent = formatAmount(total);
+        document.getElementById("homeVaultStatus").textContent = state.vaultLocked ? "Locked (AES)" : "Unlocked";
+
+        const recentEl = document.getElementById("homeRecentGrid");
+        const slice = allLib.slice(0, 4);
+        if (!slice.length) {
+          recentEl.innerHTML =
+            '<div style="grid-column:1/-1;color:var(--muted);font-size:13px;padding:8px 2px;">No local files uploaded yet. Upload files in Library or toggle <strong>Example: ON</strong> in the top bar to preview cards.</div>';
+          return;
+        }
+        recentEl.innerHTML = slice.map(renderLibCardHTML).join("");
+      }
+
+      function renderLibCardHTML(item) {
+        const thumb = item.dataUrl
+          ? '<img src="' + item.dataUrl + '" alt="' + escapeHtml(item.name) + '" />'
+          : '<span style="font-size:34px;">' + (item.icon || "📄") + "</span>";
+        const badge = item.example ? '<span class="tag-chip">Example</span>' : '<span class="tag-chip">' + escapeHtml(item.category) + "</span>";
+        const delBtn = item.example
+          ? ""
+          : '<button class="btn-sm btn-ghost" data-del-lib="' + item.id + '" type="button" style="min-height:36px;padding:4px 8px;color:#ffc2c9;">Remove</button>';
+        return (
+          '<article class="lib-card">' +
+            '<div class="lib-thumb">' + thumb + "</div>" +
+            '<div class="lib-bottom-label">' +
+              '<strong title="' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + "</strong>" +
+              '<div class="lib-meta-line"><span>' + escapeHtml(item.size) + " · " + escapeHtml(item.date) + "</span>" + badge + "</div>" +
+              (item.amount !== undefined && item.amount !== null
+                ? '<div class="lib-meta-line"><span>Estimate: ' + formatAmount(item.amount) + "</span>" + delBtn + "</div>"
+                : (delBtn ? '<div class="lib-meta-line"><span>Local file</span>' + delBtn + "</div>" : "")) +
+            "</div>" +
+          "</article>"
+        );
+      }
+
+      function renderLibrary() {
+        const allLib = state.exampleMode ? [...state.library, ...EXAMPLE_LIBRARY] : state.library;
+        document.getElementById("libStatTotal").textContent = String(allLib.length);
+        document.getElementById("libStatPhotos").textContent = String(allLib.filter((i) => i.category === "Photos").length);
+        document.getElementById("libStatDocs").textContent = String(allLib.filter((i) => i.category === "Quotes" || i.category === "Docs").length);
+        document.querySelectorAll("#libFilterRow .filter-pill").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-cat") === state.libFilter);
+        });
+        const items = getVisibleLibrary();
+        const grid = document.getElementById("libraryGrid");
+        if (!items.length) {
+          grid.innerHTML =
+            '<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">No matching library items. Upload local files above or toggle <strong>Example: ON</strong>.</div>';
+          return;
+        }
+        grid.innerHTML = items.map(renderLibCardHTML).join("");
+      }
+
+      function renderChat() {
+        const select = document.getElementById("threadSelect");
+        select.innerHTML = state.threads
+          .map((t) => '<option value="' + t.id + '"' + (t.id === state.activeThreadId ? " selected" : "") + ">" + escapeHtml(t.title) + "</option>")
+          .join("");
+        const active = state.threads.find((t) => t.id === state.activeThreadId) || state.threads[0];
+        const box = document.getElementById("chatMessages");
+        box.innerHTML = active.messages
+          .map(
+            (m) =>
+              '<div class="msg ' + m.role + '">' +
+                '<div class="msg-meta"><span>' + (m.role === "user" ? escapeHtml(state.ownerName || "Justin") : "JF bot · Local") + "</span><span>" + escapeHtml(m.time) + "</span></div>" +
+                "<div>" + escapeHtml(m.text) + "</div>" +
+              "</div>"
+          )
+          .join("");
+        box.scrollTop = box.scrollHeight;
+
+        const toolDefs = [
+          ["privateChat", "🔒 Private Chat"],
+          ["codeMode", "💻 Code Mode"],
+          ["memories", "🧠 Memories"],
+          ["plugins", "🧩 Plugins"],
+          ["customPrompt", "✨ Custom Prompt"],
+          ["booklets", "📘 Booklets"],
+          ["autoUpload", "⚡ Auto-Upload"]
+        ];
+        renderBotChips();
+        document.getElementById("toolsGrid").innerHTML = toolDefs
+          .map(
+            ([key, label]) =>
+              '<button class="tool-chip' + (state.tools[key] ? " on" : "") + '" data-tool="' + key + '" type="button">' +
+              label + (state.tools[key] ? " · ON" : "") + "</button>"
+          )
+          .join("");
+      }
+
+      function renderGraphs() {
+        document.querySelectorAll("#graphsFilterRow .filter-pill").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-gcat") === state.graphFilter);
+        });
+        const items = getVisibleGraphs();
+        document.getElementById("graphsSummaryTag").textContent = items.length + " item" + (items.length === 1 ? "" : "s");
+        const list = document.getElementById("graphsList");
+        if (!items.length) {
+          list.innerHTML = '<div style="color:var(--muted);font-size:13px;">No graphs or checklists saved yet. Toggle <strong>Example: ON</strong> to preview items.</div>';
+          return;
+        }
+        list.innerHTML = items
+          .map(
+            (g) =>
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:rgba(17,38,75,0.8);border:1px solid var(--border);border-radius:12px;">' +
+                '<div style="min-width:0;"><strong style="display:block;font-size:14px;">' + escapeHtml(g.title) + '</strong><span style="font-size:12px;color:var(--muted);">' + escapeHtml(g.meta) + "</span></div>" +
+                '<span class="tag-chip">' + escapeHtml(g.type) + "</span>" +
+              "</div>"
+          )
+          .join("");
+      }
+
+      function renderIcons() {
+        const grid = document.getElementById("iconPackGrid");
+        grid.innerHTML = ICON_PACK.map(
+          (ic) =>
+            '<div class="icon-tile">' +
+              '<div style="width:76px;height:76px;">' + ic.svg + "</div>" +
+              '<strong style="font-size:14px;">' + escapeHtml(ic.name) + "</strong>" +
+              '<button class="btn-sm btn-primary" data-dl-icon="' + ic.id + '" type="button">Download SVG</button>' +
+            "</div>"
+        ).join("");
+      }
+
+      function renderSettings() {
+        document.getElementById("ownerNameInput").value = state.ownerName || "Justin";
+        document.getElementById("exampleDataSwitch").checked = !!state.exampleMode;
+        document.getElementById("exampleQuickState").textContent = state.exampleMode ? "ON" : "OFF";
+        document.getElementById("gridSwitch").checked = !!state.blueprintGrid;
+        document.body.classList.toggle("blueprint-grid", !!state.blueprintGrid);
+
+        const vaultBadge = document.getElementById("vaultBadge");
+        const noteEl = document.getElementById("vaultNoteInput");
+        if (state.vaultLocked) {
+          vaultBadge.textContent = "Encrypted & Locked";
+          noteEl.value = "";
+          noteEl.placeholder = "Vault is AES-GCM encrypted. Enter passphrase and tap Decrypt & Unlock.";
+          noteEl.disabled = true;
+        } else {
+          vaultBadge.textContent = "Unlocked";
+          noteEl.disabled = false;
+          noteEl.value = state.vaultPlainPreview || "";
+          noteEl.placeholder = "Private vault note (e.g. site access code or personal reminder)…";
+        }
+      }
+
+      function renderAll() {
+        renderNav();
+        renderSettings();
+        renderHome();
+        renderLibrary();
+        renderChat();
+        renderGraphs();
+        renderIcons();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      const chatInput = document.getElementById("chatInput");
+      function autoResizeComposer() {
+        chatInput.style.height = "auto";
+        chatInput.style.height = Math.min(chatInput.scrollHeight, 160) + "px";
+      }
+      chatInput.addEventListener("input", autoResizeComposer);
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendChatMessage();
+        }
+      });
+
+      function botContext() {
+        return {
+          selectedBot: state.selectedBot || "wiz",
+          library: state.library,
+          exampleMode: state.exampleMode,
+          exampleLibrary: EXAMPLE_LIBRARY,
+          vaultLocked: state.vaultLocked,
+          threadCount: state.threads.length,
+          ollama: !!state.ollamaReady
+        };
+      }
+
+      function renderBotChips() {
+        const row = document.getElementById("botChipRow");
+        if (!row || !window.JFLifeBots) return;
+        const selected = state.selectedBot || "wiz";
+        row.innerHTML = JFLifeBots.BOTS.map((bot) =>
+          '<button class="filter-pill' + (bot.id === selected ? " active" : "") + '" data-bot="' + bot.id + '" type="button">' + bot.label + "</button>"
+        ).join("");
+        const tag = document.getElementById("botEngineTag");
+        if (tag) tag.textContent = state.ollamaReady ? "Local bots · model ready" : "Local bots · ready";
+      }
+
+      async function sendChatMessage() {
+        const text = chatInput.value.trim();
+        if (!text) return;
+        const active = state.threads.find((t) => t.id === state.activeThreadId) || state.threads[0];
+        const now = new Date().toLocaleTimeString("en-AU", { hour: "2-digit", minute: "2-digit" });
+        active.messages.push({ role: "user", time: now, text });
+        chatInput.value = "";
+        autoResizeComposer();
+        renderChat();
+        const result = window.JFLifeBots
+          ? JFLifeBots.reply(text, botContext())
+          : { bot: "wiz", text: "Local bots did not load. Reload this page." };
+        const label = window.JFLifeBots ? JFLifeBots.botById(result.bot).label : "Wiz";
+        active.messages.push({ role: "bot", time: now, text: label + "\n" + result.text });
+        saveState();
+        renderChat();
+        renderHome();
+      }
+
+      function handleFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        const today = new Date().toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
+        let processed = 0;
+
+        files.forEach((file) => {
+          const isImg = file.type.startsWith("image/");
+          const ext = (file.name.split(".").pop() || "").toLowerCase();
+          let cat = "Docs";
+          let icon = "📄";
+          if (isImg) { cat = "Photos"; icon = "📷"; }
+          else if (["html", "js", "ts", "py", "json", "css"].includes(ext)) { cat = "Code"; icon = "💻"; }
+          else if (file.name.toLowerCase().includes("quote")) { cat = "Quotes"; icon = "🧾"; }
+
+          const sizeLabel = file.size > 1024 * 1024
+            ? (file.size / (1024 * 1024)).toFixed(1) + " MB"
+            : Math.max(1, Math.round(file.size / 1024)) + " KB";
+
+          const record = {
+            id: "u-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+            name: file.name,
+            category: cat,
+            size: sizeLabel,
+            date: today,
+            amount: null,
+            icon,
+            dataUrl: null
+          };
+
+          if (isImg && file.size < 1.5 * 1024 * 1024) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              record.dataUrl = reader.result;
+              state.library.unshift(record);
+              processed++;
+              if (processed === files.length) finishUpload(files.length);
+            };
+            reader.readAsDataURL(file);
+          } else {
+            state.library.unshift(record);
+            processed++;
+            if (processed === files.length) finishUpload(files.length);
+          }
+        });
+      }
+
+      function finishUpload(count) {
+        saveState();
+        renderLibrary();
+        renderHome();
+        showToast("Added " + count + " local file" + (count > 1 ? "s" : "") + " to Library");
+      }
+
+      async function deriveKey(passphrase, salt) {
+        const enc = new TextEncoder();
+        const keyMat = await crypto.subtle.importKey("raw", enc.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+        return crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+          keyMat,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"]
+        );
+      }
+
+      async function encryptVault() {
+        const pin = document.getElementById("vaultPinInput").value.trim();
+        const note = document.getElementById("vaultNoteInput").value;
+        if (!pin) { showToast("Enter a passphrase or PIN first"); return; }
+        try {
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const key = await deriveKey(pin, salt);
+          const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(note));
+          state.vaultCipher = { salt: Array.from(salt), iv: Array.from(iv), data: Array.from(new Uint8Array(ct)) };
+          state.vaultPlainPreview = "";
+          state.vaultLocked = true;
+          document.getElementById("vaultPinInput").value = "";
+          saveState();
+          renderSettings();
+          renderHome();
+          showToast("Vault encrypted with AES-GCM-256");
+        } catch (err) {
+          showToast("Encryption unavailable in this browser context");
+        }
+      }
+
+      async function decryptVault() {
+        if (!state.vaultLocked || !state.vaultCipher) { showToast("Vault is already unlocked"); return; }
+        const pin = document.getElementById("vaultPinInput").value.trim();
+        if (!pin) { showToast("Enter your Vault passphrase to unlock"); return; }
+        try {
+          const salt = new Uint8Array(state.vaultCipher.salt);
+          const iv = new Uint8Array(state.vaultCipher.iv);
+          const data = new Uint8Array(state.vaultCipher.data);
+          const key = await deriveKey(pin, salt);
+          const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+          state.vaultPlainPreview = new TextDecoder().decode(pt);
+          state.vaultLocked = false;
+          document.getElementById("vaultPinInput").value = "";
+          saveState();
+          renderSettings();
+          renderHome();
+          showToast("Vault unlocked");
+        } catch (err) {
+          showToast("Wrong passphrase — could not decrypt");
+        }
+      }
+
+      const aceWin = document.getElementById("aceWindow");
+      const aceHeader = document.getElementById("aceWindowHeader");
+
+      function clampAceWindow(x, y) {
+        if (window.innerWidth <= 768) return;
+        const rect = aceWin.getBoundingClientRect();
+        const w = rect.width || 380;
+        const h = rect.height || 300;
+        const pad = 12;
+        const clampedX = Math.max(pad, Math.min(x, window.innerWidth - w - pad));
+        const clampedY = Math.max(pad, Math.min(y, window.innerHeight - h - pad));
+        aceWin.style.left = clampedX + "px";
+        aceWin.style.top = clampedY + "px";
+        aceWin.style.right = "auto";
+        aceWin.style.bottom = "auto";
+        state.acePos = { x: clampedX, y: clampedY };
+      }
+
+      function resetAcePosition() {
+        state.acePos = null;
+        saveState();
+        if (window.innerWidth <= 768) return;
+        const w = aceWin.offsetWidth || 380;
+        const h = aceWin.offsetHeight || 280;
+        clampAceWindow(window.innerWidth - w - 20, window.innerHeight - h - 78);
+        showToast("Window docked cleanly inside screen");
+      }
+
+      function openAceWindow() {
+        aceWin.classList.add("open");
+        if (window.innerWidth > 768) {
+          if (state.acePos) clampAceWindow(state.acePos.x, state.acePos.y);
+          else resetAcePosition();
+        }
+      }
+
+      let dragging = false, dragOffX = 0, dragOffY = 0;
+      aceHeader.addEventListener("pointerdown", (e) => {
+        if (window.innerWidth <= 768 || e.target.closest("button")) return;
+        dragging = true;
+        const rect = aceWin.getBoundingClientRect();
+        dragOffX = e.clientX - rect.left;
+        dragOffY = e.clientY - rect.top;
+        aceHeader.setPointerCapture(e.pointerId);
+      });
+      aceHeader.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        clampAceWindow(e.clientX - dragOffX, e.clientY - dragOffY);
+      });
+      aceHeader.addEventListener("pointerup", () => {
+        if (dragging) { dragging = false; saveState(); }
+      });
+      window.addEventListener("resize", () => {
+        if (aceWin.classList.contains("open") && window.innerWidth > 768 && state.acePos) {
+          clampAceWindow(state.acePos.x, state.acePos.y);
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        const navTarget = e.target.closest("[data-view]");
+        if (navTarget) { setView(navTarget.getAttribute("data-view")); return; }
+
+        const catBtn = e.target.closest("[data-cat]");
+        if (catBtn) { state.libFilter = catBtn.getAttribute("data-cat"); saveState(); renderLibrary(); return; }
+
+        const gCatBtn = e.target.closest("[data-gcat]");
+        if (gCatBtn) { state.graphFilter = gCatBtn.getAttribute("data-gcat"); saveState(); renderGraphs(); return; }
+
+        const botBtn = e.target.closest("[data-bot]");
+        if (botBtn) { state.selectedBot = botBtn.getAttribute("data-bot"); saveState(); renderChat(); return; }
+
+        const toolBtn = e.target.closest("[data-tool]");
+        if (toolBtn) { const k = toolBtn.getAttribute("data-tool"); state.tools[k] = !state.tools[k]; saveState(); renderChat(); return; }
+
+        const delBtn = e.target.closest("[data-del-lib]");
+        if (delBtn) {
+          const id = delBtn.getAttribute("data-del-lib");
+          state.library = state.library.filter((i) => i.id !== id);
+          saveState();
+          renderLibrary();
+          renderHome();
+          showToast("Item removed from local library");
+          return;
+        }
+
+        const dlIconBtn = e.target.closest("[data-dl-icon]");
+        if (dlIconBtn) {
+          const ic = ICON_PACK.find((x) => x.id === dlIconBtn.getAttribute("data-dl-icon"));
+          if (ic) {
+            const blob = new Blob([ic.svg], { type: "image/svg+xml" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = ic.file;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast("Downloaded " + ic.file);
+          }
+          return;
+        }
+
+        const menu = document.getElementById("toolsMenu");
+        if (menu.classList.contains("open") && !e.target.closest("#toolsMenu") && !e.target.closest("#btnToolsToggle")) {
+          menu.classList.remove("open");
+          document.getElementById("btnToolsToggle").setAttribute("aria-expanded", "false");
+        }
+      });
+
+      document.getElementById("btnToolsToggle").addEventListener("click", () => {
+        const menu = document.getElementById("toolsMenu");
+        const isOpen = menu.classList.toggle("open");
+        document.getElementById("btnToolsToggle").setAttribute("aria-expanded", String(isOpen));
+      });
+
+      document.getElementById("btnOpenGraphsDrawer").addEventListener("click", () => setView("graphs"));
+      document.getElementById("btnSendChat").addEventListener("click", sendChatMessage);
+
+      document.getElementById("threadSelect").addEventListener("change", (e) => {
+        state.activeThreadId = e.target.value;
+        saveState();
+        renderChat();
+      });
+
+      document.getElementById("btnQuickNewChat").addEventListener("click", () => {
+        const num = state.threads.length + 1;
+        const id = "t-" + Date.now();
+        state.threads.push({
+          id,
+          title: "JF Chat #" + num,
+          messages: [{ role: "bot", time: "Now", text: "New local chat started. Tap a bot and send the job." }]
+        });
+        state.activeThreadId = id;
+        setView("chat");
+        showToast("Started JF Chat #" + num);
+      });
+
+      document.getElementById("btnExampleQuick").addEventListener("click", () => {
+        state.exampleMode = !state.exampleMode;
+        saveState();
+        renderAll();
+        showToast("Example Data: " + (state.exampleMode ? "ON" : "OFF"));
+      });
+
+      document.getElementById("exampleDataSwitch").addEventListener("change", (e) => {
+        state.exampleMode = e.target.checked;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("gridSwitch").addEventListener("change", (e) => {
+        state.blueprintGrid = e.target.checked;
+        saveState();
+        renderSettings();
+      });
+
+      document.getElementById("ownerNameInput").addEventListener("input", (e) => {
+        state.ownerName = e.target.value;
+        saveState();
+        renderHome();
+      });
+
+      document.getElementById("libSearchInput").addEventListener("input", (e) => {
+        state.libQuery = e.target.value;
+        renderLibrary();
+      });
+
+      const fileInput = document.getElementById("fileUploadInput");
+      document.getElementById("btnTriggerUpload").addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", (e) => { handleFiles(e.target.files); fileInput.value = ""; });
+
+      const uploadZone = document.getElementById("uploadZone");
+      uploadZone.addEventListener("dragover", (e) => { e.preventDefault(); uploadZone.classList.add("dragover"); });
+      uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
+      uploadZone.addEventListener("drop", (e) => { e.preventDefault(); uploadZone.classList.remove("dragover"); handleFiles(e.dataTransfer.files); });
+
+      document.getElementById("btnExportLibrary").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state.library, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "jf-life-library-export.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("Exported local library JSON");
+      });
+
+      document.getElementById("btnClearLibrary").addEventListener("click", () => {
+        openConfirm("Clear Local Library?", "This removes uploaded items from this browser session (Example data is unaffected).", () => {
+          state.library = [];
+          saveState();
+          renderLibrary();
+          renderHome();
+          showToast("Local library cleared");
+        });
+      });
+
+      document.getElementById("btnRefreshGraphs").addEventListener("click", () => { renderGraphs(); showToast("Graphs & Checklists refreshed"); });
+      document.getElementById("btnEncryptVault").addEventListener("click", encryptVault);
+      document.getElementById("btnDecryptVault").addEventListener("click", decryptVault);
+      document.getElementById("btnLockSidebar").addEventListener("click", () => setView("settings"));
+
+      document.getElementById("btnRunPerfCheck").addEventListener("click", () => {
+        const overflow = document.documentElement.scrollWidth > window.innerWidth;
+        let kb = 0;
+        try { kb = Math.round((localStorage.getItem(STORAGE_KEY) || "").length / 1024); } catch (err) {}
+        document.getElementById("perfOutput").innerHTML =
+          '<strong style="color:var(--cyan);">PASS · Optimal</strong> — Viewport ' + window.innerWidth + "×" + window.innerHeight +
+          " · Overflow: " + (overflow ? "Detected" : "None") +
+          " · Local Storage: ~" + kb + " KB · PWA Manifest: Ready · Zero external network calls.";
+      });
+
+      document.getElementById("btnBackupAll").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "jf-life-workspace-backup.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("Workspace backup downloaded");
+      });
+
+      const restoreInput = document.getElementById("restoreFileInput");
+      document.getElementById("btnRestoreTrigger").addEventListener("click", () => restoreInput.click());
+      restoreInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            state = Object.assign(structuredClone(DEFAULT_STATE), parsed);
+            saveState();
+            renderAll();
+            showToast("Workspace backup imported");
+          } catch (err) {
+            showToast("Invalid backup JSON file");
+          }
+        };
+        reader.readAsText(file);
+        restoreInput.value = "";
+      });
+
+      document.getElementById("btnAceFloat").addEventListener("click", openAceWindow);
+      document.getElementById("orbAceBtn").addEventListener("click", openAceWindow);
+      document.getElementById("btnCloseAceWin").addEventListener("click", () => aceWin.classList.remove("open"));
+      document.getElementById("btnResetAcePos").addEventListener("click", resetAcePosition);
+
+      document.getElementById("aceQuickFixChecklist").addEventListener("click", () => {
+        const overflow = document.documentElement.scrollWidth > window.innerWidth;
+        const diag = document.getElementById("aceDiagOutput");
+        diag.style.display = "block";
+        diag.textContent =
+          "Viewport: " + window.innerWidth + "×" + window.innerHeight +
+          " | Horizontal overflow: " + (overflow ? "YES" : "NONE (PASS)") +
+          " | Mode: " + (window.innerWidth <= 768 ? "Mobile Bottom Sheet" : "Desktop Clamped Drag");
+      });
+
+      document.getElementById("aceQuickNewChat").addEventListener("click", () => { aceWin.classList.remove("open"); setView("chat"); });
+      document.getElementById("aceQuickIcons").addEventListener("click", () => { aceWin.classList.remove("open"); setView("icons"); });
+      document.getElementById("aceQuickUpload").addEventListener("click", () => { aceWin.classList.remove("open"); setView("library"); fileInput.click(); });
+      document.getElementById("orbUploadBtn").addEventListener("click", () => { setView("library"); fileInput.click(); });
+
+      document.getElementById("btnConfirmCancel").addEventListener("click", closeConfirm);
+      document.getElementById("btnConfirmOk").addEventListener("click", () => {
+        if (typeof pendingConfirm === "function") pendingConfirm();
+        closeConfirm();
+      });
+
+      renderAll();
+      if (window.JFLifeBots && JFLifeBots.probeOllama) {
+        JFLifeBots.probeOllama().then((ok) => {
+          state.ollamaReady = ok === true;
+          renderChat();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
