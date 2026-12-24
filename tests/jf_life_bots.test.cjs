@@ -71,4 +71,6 @@ test("app shell loads the local bot engine", () => {
   assert.match(html, /id="botChipRow"/);
   assert.equal(html.includes("Saved locally"), false);
   assert.equal(html.includes("tailcbfd85"), false);
+  assert.match(html, /hub-drawers/);
+  assert.match(html, /hero-deck-melbourne\.jpg/);
 });
