@@ -14,6 +14,7 @@ JF LIFE links selected folders from your computer, sorts files into library area
 **Setup guides (Tools/)**
 
 - [iPhone and iCloud handoff](Tools/IPHONE-JF-LIFE-SETUP.md)
+- [GitHub Pages setup](Tools/GITHUB-PAGES-SETUP.md)
 - [Outlook to JF LIFE setup](Tools/OUTLOOK-JF-LIFE-SETUP.md)
 - [Local dashboard template](Tools/Local-Dashboard.template.html)
 - [Local helper notes](Tools/JF_LIFE_OMG_Start_Local_Helper_2.txt)
@@ -204,8 +205,17 @@ It reads the manifest file and provides search/filter for your linked files. If
 you opened the page directly from disk, use **Open a local manifest** to select
 `Organisation/latest/File-Library-Manifest.json`. The repository root also links
 to the index, so a GitHub Pages root deployment opens the library directly.
-Pages serves the app shell and an empty manifest. To deploy it, choose **GitHub
-Actions** in the repository's **Settings > Pages**, then run the Pages workflow.
+Pages serves the app shell and an empty manifest.
+
+GitHub Pages needs one manual enable step before the first deploy:
+
+1. Open **Repository Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Re-run **Actions → Deploy JF LIFE Library to GitHub Pages**.
+
+Until that setting is saved, the workflow still stages and privacy-checks the
+public shell, writes the same instructions in the run summary, and skips deploy.
+See [Tools/GITHUB-PAGES-SETUP.md](Tools/GITHUB-PAGES-SETUP.md).
 
 ### Install as an app (iPhone, Android, Windows, Mac)
 

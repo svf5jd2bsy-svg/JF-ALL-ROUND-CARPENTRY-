@@ -1,8 +1,9 @@
 // JF LIFE Library: cache only the shell and the app's generated index.
-const CACHE = "jf-life-library-v3";
+const CACHE = "jf-life-library-v4";
 const OLD_CACHES = new Set(["jf-life-v2"]);
 const ROOT = new URL(self.registration.scope);
 const SHELL = ["Library-Index.html", "manifest.webmanifest",
+  "icons/jf-logo.png", "icons/favicon-32.png",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 const SHELL_URLS = new Set(SHELL.map((name) => new URL(name, ROOT).href));
 const INDEX_URLS = new Set([
