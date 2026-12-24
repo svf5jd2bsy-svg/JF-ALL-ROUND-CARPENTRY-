@@ -12,7 +12,8 @@ param(
     [switch]$ApplyOutlookActions,
     [switch]$BuildLibrary,
     [switch]$PublishLibrary,
-    [switch]$NoDashboard
+    [switch]$NoDashboard,
+    [switch]$OpenBotsApp
 )
 
 $ErrorActionPreference = "Stop"
@@ -171,6 +172,16 @@ Invoke-JFPython @(
 $dashboard = Join-Path $StateDir "JF-LIFE-Dashboard.html"
 if (-not $NoDashboard -and (Test-Path -LiteralPath $dashboard)) {
     Start-Process $dashboard
+}
+
+if ($OpenBotsApp) {
+    $botsApp = Join-Path $repoRoot "App\JF-LIFE.html"
+    if (Test-Path -LiteralPath $botsApp) {
+        Start-Process $botsApp
+        Write-Host "Opened JF LIFE bots app (auto-setup runs in the browser)."
+    } else {
+        Write-Warning "JF LIFE bots app not found at $botsApp"
+    }
 }
 
 Write-Host "JF LIFE local review completed. Private state: $StateDir"
