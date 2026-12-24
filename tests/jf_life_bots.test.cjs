@@ -27,7 +27,8 @@ test("priced quote uses the supplied square-metre rate", () => {
 });
 
 test("labour hours and hourly rate produce GST totals", () => {
-  const result = bots.reply("Coburg carpentry 4 hours 45 minutes at $60 per hour", { selectedBot: "estimator", library: [] });
+  const result = bots.reply("Coburg carpentry 4 hours 45 minutes at $60 per hour", { selectedBot: "wiz", library: [] });
+  assert.equal(result.bot, "estimator");
   assert.match(result.text, /4\.75 h/);
   assert.match(result.text, /Total incl GST: \$313\.5/);
 });

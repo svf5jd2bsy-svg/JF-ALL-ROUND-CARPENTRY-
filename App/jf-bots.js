@@ -85,6 +85,7 @@
     if (/^\/voicenote\b|^voicenote:/.test(said)) return "jobs";
     if (/\b(setup|first run|get started)\b/.test(said)) return "builder";
     if (/\b(quote|estimate|deck|pergola|framing|m2|square)\b/.test(said)) return "estimator";
+    if (parseHours(said) && parseHourlyRate(said)) return "estimator";
     if (/\b(library|file|photo|upload|document|search)\b/.test(said)) return "files";
     if (/\b(job|site|checklist|voicenote|labour|labor)\b/.test(said)) return "jobs";
     if (/\b(invoice|gst|money|paid|owe|timesheet)\b/.test(said)) return "money";
