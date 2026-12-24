@@ -57,6 +57,18 @@ class JfLifeAppTests(unittest.TestCase):
         self.assertIn("Private Library files must not be staged for Pages.", workflow)
         self.assertTrue((REPO_ROOT / "Tools" / "GITHUB-PAGES-SETUP.md").is_file())
 
+    def test_jf_life_app_opens_local_bots(self) -> None:
+        html = (REPO_ROOT / "App" / "JF-LIFE.html").read_text(encoding="utf-8")
+        bots = (REPO_ROOT / "App" / "jf-bots.js").read_text(encoding="utf-8")
+        index = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn("App/JF-LIFE.html", index)
+        self.assertIn('src="jf-bots.js"', html)
+        self.assertIn('id="botChipRow"', html)
+        self.assertIn("JFLifeBots", bots)
+        self.assertNotIn("Saved locally", html)
+        self.assertNotIn("tailcbfd85", html)
+        self.assertNotIn("tailcbfd85", bots)
+
     def test_mobile_app_assets_exist(self) -> None:
         app_json = json.loads(
             (REPO_ROOT / "mobile" / "jf-life-mobile" / "app.json").read_text(

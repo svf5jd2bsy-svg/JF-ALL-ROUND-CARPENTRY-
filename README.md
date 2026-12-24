@@ -7,7 +7,8 @@ JF LIFE links selected folders from your computer, sorts files into library area
 **Start here**
 
 - [README (this file)](README.md) — full JF LIFE guide
-- [Repository entry page](index.html) — redirects to the library index
+- [Repository entry page](index.html) — redirects to the JF LIFE app
+- [JF LIFE app](App/JF-LIFE.html) — Home orb, local JF bots, library, vault and icons
 - [Library web app](App/Library-Index.html) — searchable file library (GitHub Pages ready, installable as an app)
 - PWA: [app manifest](App/manifest.webmanifest) · [service worker](App/sw.js) · [icons](App/icons)
 

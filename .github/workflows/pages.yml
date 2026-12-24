@@ -27,6 +27,8 @@ jobs:
           set -euo pipefail
           assets=(
             index.html
+            App/JF-LIFE.html
+            App/jf-bots.js
             App/Library-Index.html
             App/manifest.webmanifest
             App/sw.js
@@ -61,6 +63,8 @@ jobs:
           site = Path("_site")
           allowed = {
               "index.html",
+              "App/JF-LIFE.html",
+              "App/jf-bots.js",
               "App/Library-Index.html",
               "App/manifest.webmanifest",
               "App/sw.js",
