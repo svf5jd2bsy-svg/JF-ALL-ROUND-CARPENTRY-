@@ -168,7 +168,13 @@
       min-height: var(--tap);
     }
     .drop-zone.dragging { border-color: var(--blue); background: rgba(0, 168, 255, 0.12); }
-    .library-table { width: 100%; border-collapse: collapse; }
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 0 -4px;
+      padding: 0 4px;
+    }
+    .library-table { width: 100%; border-collapse: collapse; min-width: 640px; }
     .library-table th, .library-table td {
       text-align: left;
       padding: 12px 10px;
@@ -181,10 +187,17 @@
     .file-card {
       border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 12px;
+      padding: 14px 12px;
+      min-height: 44px;
       background: rgba(4, 9, 20, 0.55);
     }
-    .file-card a, .file-card strong { font-size: 1.02rem; }
+    .file-card a {
+      display: block;
+      min-height: 44px;
+      padding: 4px 0;
+      font-size: 1.02rem;
+    }
+    .file-card strong { font-size: 1.02rem; display: block; min-height: 44px; padding: 4px 0; }
     .file-meta {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -308,7 +321,7 @@
       <p class="muted">Colour accents mark linked files. Search and filters update this list immediately.</p>
       <div id="emptyLibrary" class="empty-state">No files to show yet.</div>
       <div id="fileCards" class="file-cards"></div>
-      <div class="scroll">
+      <div class="table-scroll">
         <table class="library-table">
           <thead>
             <tr>
@@ -333,8 +346,15 @@
 <script>
   const manifestCandidates = [
     "../Organisation/latest/File-Library-Manifest.json",
-    "Organisation/latest/File-Library-Manifest.json"
+    "Organisation/latest/File-Library-Manifest.json",
+    "../Library/manifest.json"
   ];
+
+  function linkStatus(item, href) {
+    if (item.deduplicated_to) return "Deduplicated to " + item.deduplicated_to;
+    if (href) return "In library";
+    return "Unavailable";
+  }
   const rowsElement = document.getElementById("rows");
   const fileCards = document.getElementById("fileCards");
   const emptyLibrary = document.getElementById("emptyLibrary");
@@ -413,8 +433,8 @@
       if (!matchesSearch || !matchesArea || !matchesSource) return;
 
       visible += 1;
-      const status = item.deduplicated_to ? `Deduplicated to ${item.deduplicated_to}` : "Linked";
       const href = fileHref(item);
+      const status = linkStatus(item, href);
       const fileName = (item.relative_path || "").split("/").pop();
 
       const row = document.createElement("tr");

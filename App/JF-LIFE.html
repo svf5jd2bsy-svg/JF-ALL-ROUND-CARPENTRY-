@@ -408,6 +408,83 @@
     .stat-value.accent { color: var(--sky); }
     .stat-value.cyan { color: var(--cyan); }
 
+    .marketing-hero {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .marketing-hero img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 0 24px rgba(79, 195, 255, 0.12);
+    }
+    .marketing-hero h2 {
+      margin: 0;
+      font-size: clamp(1.25rem, 4.5vw, 1.65rem);
+      color: #fff;
+      letter-spacing: 0.02em;
+    }
+    .marketing-hero .lead {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .trust-strip span {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      background: rgba(12, 29, 59, 0.65);
+    }
+    .hub-drawers {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .hub-drawer {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+    .hub-drawer summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 44px;
+    }
+    .hub-drawer summary::-webkit-details-marker { display: none; }
+    .hub-drawer summary::after {
+      content: "▾";
+      color: var(--sky);
+      font-size: 14px;
+    }
+    .hub-drawer[open] summary::after { transform: rotate(180deg); }
+    .hub-drawer-body {
+      padding: 0 16px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .hub-drawer-body .btn-sm { min-height: 44px; }
+
     .orb-stage {
       display: flex;
       flex-direction: column;
@@ -1094,6 +1171,24 @@
         <!-- 1. HOME / ORB -->
         <section id="view-home" class="view-pane active" aria-label="Home Orb Navigation">
           <div class="container">
+            <article class="card marketing-hero">
+              <img src="assets/hero-deck-melbourne.jpg" width="800" height="450" alt="JF All Round Carpentry covered deck, Melbourne" loading="eager" />
+              <div>
+                <h2>Built Solid. Finished Properly.</h2>
+                <p class="lead">Reliable, all-round carpentry across Melbourne and surrounding areas — backed by hands-on trade experience.</p>
+                <div class="trust-strip" aria-label="Trust highlights">
+                  <span>14 Years Experience</span>
+                  <span>Owner on the Tools</span>
+                  <span>Melbourne &amp; Surrounds</span>
+                  <span>Clear Quotes</span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <button id="btnMarketingQuote" class="btn-primary btn-sm" type="button" style="min-height:44px;">Request a Free Quote</button>
+                  <button class="btn-sm" data-view="library" type="button" style="min-height:44px;">Open Library</button>
+                </div>
+              </div>
+            </article>
+
             <div class="card">
               <div class="card-header">
                 <div class="card-title-group">
@@ -1117,6 +1212,38 @@
                   <button class="orb-node pos-4" id="orbAceBtn" type="button"><span class="ico">🐾</span><span>Ace</span></button>
                   <button class="orb-node pos-5" data-view="graphs" type="button"><span class="ico">📊</span><span>Graphs</span></button>
                 </div>
+              </div>
+
+              <div class="hub-drawers" aria-label="Hub drawers">
+                <details class="hub-drawer" open>
+                  <summary>Jobs &amp; Site</summary>
+                  <div class="hub-drawer-body">
+                    <button class="btn-sm btn-primary" type="button" data-hub-action="library-jobs">View job files</button>
+                    <button class="btn-sm" type="button" data-hub-action="chat-voicenote">Voice job log</button>
+                    <button class="btn-sm" id="hubUploadBtn" type="button">Upload site photo</button>
+                  </div>
+                </details>
+                <details class="hub-drawer">
+                  <summary>Calendar &amp; Schedule</summary>
+                  <div class="hub-drawer-body">
+                    <button class="btn-sm" type="button" data-hub-action="chat-schedule">Draft schedule note</button>
+                    <button class="btn-sm" data-view="graphs" type="button">Checklists</button>
+                  </div>
+                </details>
+                <details class="hub-drawer">
+                  <summary>Office &amp; Admin</summary>
+                  <div class="hub-drawer-body">
+                    <button class="btn-sm" type="button" data-hub-action="chat-email">Draft email</button>
+                    <button class="btn-sm" data-view="graphs" type="button">Office graphs</button>
+                  </div>
+                </details>
+                <details class="hub-drawer">
+                  <summary>Quotes &amp; Invoices</summary>
+                  <div class="hub-drawer-body">
+                    <button class="btn-sm btn-primary" type="button" data-hub-action="chat-quote">New quote draft</button>
+                    <button class="btn-sm" type="button" data-hub-action="library-quotes">Quote files</button>
+                  </div>
+                </details>
               </div>
 
               <div class="summary-grid">
@@ -1468,7 +1595,10 @@
         vaultLocked: false,
         vaultCipher: null,
         vaultPlainPreview: "",
-        acePos: null
+        acePos: null,
+        setupVersion: 0,
+        manifestLinked: 0,
+        autoExampleApplied: false
       };
 
       let state = loadState();
@@ -1580,19 +1710,126 @@
         recentEl.innerHTML = slice.map(renderLibCardHTML).join("");
       }
 
+      function basename(name) {
+        const base = String(name || "").split(/[/\\]/).pop();
+        return base || String(name || "");
+      }
+
+      const MANIFEST_URLS = [
+        "Organisation/latest/File-Library-Manifest.json",
+        "../Organisation/latest/File-Library-Manifest.json"
+      ];
+
+      const AREA_TO_CATEGORY = {
+        Business: "Jobs",
+        Personal: "Docs",
+        Course: "Docs",
+        "Needs-review": "Docs"
+      };
+
+      function categoryIcon(cat) {
+        if (cat === "Photos") return "📷";
+        if (cat === "Quotes") return "💰";
+        if (cat === "Jobs") return "🔨";
+        return "📄";
+      }
+
+      function formatBytesShort(value) {
+        if (!Number.isFinite(value) || value <= 0) return "—";
+        const units = ["B", "KB", "MB", "GB"];
+        let size = value;
+        let unit = 0;
+        while (size >= 1024 && unit < units.length - 1) {
+          size /= 1024;
+          unit += 1;
+        }
+        return size.toFixed(size < 10 && unit > 0 ? 1 : 0) + " " + units[unit];
+      }
+
+      async function syncManifestLibrary() {
+        for (const url of MANIFEST_URLS) {
+          try {
+            const res = await fetch(url, { cache: "no-store" });
+            if (!res.ok) continue;
+            const manifest = await res.json();
+            if (!manifest || !Array.isArray(manifest.files) || !manifest.files.length) continue;
+            let added = 0;
+            manifest.files.forEach((file) => {
+              const rel = String(file.relative_path || file.target_path || "").trim();
+              if (!rel) return;
+              const name = basename(rel);
+              const tag = String(file.sha256 || rel).slice(0, 24);
+              const id = "mf-" + tag;
+              if (state.library.some((row) => row.id === id)) return;
+              const cat = AREA_TO_CATEGORY[file.area] || "Docs";
+              state.library.push({
+                id: id,
+                name: name,
+                category: cat,
+                size: formatBytesShort(file.size_bytes),
+                date: "Linked index",
+                icon: categoryIcon(cat),
+                manifestIndex: true
+              });
+              added += 1;
+            });
+            state.manifestLinked = manifest.files.length;
+            return added;
+          } catch (err) {
+            // try next path
+          }
+        }
+        state.manifestLinked = state.manifestLinked || 0;
+        return 0;
+      }
+
+      async function runAutoSetup() {
+        const prevVersion = state.setupVersion || 0;
+        if (prevVersion < 1) state.setupVersion = 1;
+        const added = await syncManifestLibrary();
+        const realCount = state.library.filter((row) => !row.example).length;
+        if (!realCount && !state.exampleMode && !state.autoExampleApplied) {
+          state.exampleMode = true;
+          state.autoExampleApplied = true;
+        }
+        if (prevVersion < 1 || added > 0) {
+          saveState();
+          const thread = state.threads.find((t) => t.id === state.activeThreadId) || state.threads[0];
+          if (thread && window.JFLifeBots && prevVersion < 1) {
+            const lines = [
+              "Auto-setup finished on this device.",
+              "• Library items: " + state.library.length + (added ? " (" + added + " from manifest)" : ""),
+              "• Type JF GO: setup for the checklist",
+              "• /voicenote then your dictated site note for a job log draft"
+            ];
+            thread.messages.push({ role: "bot", time: "Setup", text: "Wiz\n" + lines.join("\n") });
+            saveState();
+          }
+        }
+        if (added > 0) showToast("Linked " + added + " file" + (added === 1 ? "" : "s") + " from library manifest");
+        else if (prevVersion < 1) showToast("JF LIFE ready — bots run locally. Try JF GO: setup");
+        if ("serviceWorker" in navigator) {
+          try {
+            navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+          } catch (err) {}
+        }
+        renderAll();
+      }
+
       function renderLibCardHTML(item) {
+        const display = basename(item.name);
         const thumb = item.dataUrl
-          ? '<img src="' + item.dataUrl + '" alt="' + escapeHtml(item.name) + '" />'
+          ? '<img src="' + item.dataUrl + '" alt="' + escapeHtml(display) + '" />'
           : '<span style="font-size:34px;">' + (item.icon || "📄") + "</span>";
         const badge = item.example ? '<span class="tag-chip">Example</span>' : '<span class="tag-chip">' + escapeHtml(item.category) + "</span>";
-        const delBtn = item.example
+        const delBtn = item.example || item.manifestIndex
           ? ""
           : '<button class="btn-sm btn-ghost" data-del-lib="' + item.id + '" type="button" style="min-height:36px;padding:4px 8px;color:#ffc2c9;">Remove</button>';
         return (
           '<article class="lib-card">' +
             '<div class="lib-thumb">' + thumb + "</div>" +
             '<div class="lib-bottom-label">' +
-              '<strong title="' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + "</strong>" +
+              '<strong title="' + escapeHtml(item.name) + '">' + escapeHtml(display) + "</strong>" +
               '<div class="lib-meta-line"><span>' + escapeHtml(item.size) + " · " + escapeHtml(item.date) + "</span>" + badge + "</div>" +
               (item.amount !== undefined && item.amount !== null
                 ? '<div class="lib-meta-line"><span>Estimate: ' + formatAmount(item.amount) + "</span>" + delBtn + "</div>"
@@ -1752,7 +1989,9 @@
           exampleLibrary: EXAMPLE_LIBRARY,
           vaultLocked: state.vaultLocked,
           threadCount: state.threads.length,
-          ollama: !!state.ollamaReady
+          ollama: !!state.ollamaReady,
+          manifestLinked: state.manifestLinked,
+          hubOnline: false
         };
       }
 
@@ -2155,6 +2394,59 @@
       document.getElementById("aceQuickIcons").addEventListener("click", () => { aceWin.classList.remove("open"); setView("icons"); });
       document.getElementById("aceQuickUpload").addEventListener("click", () => { aceWin.classList.remove("open"); setView("library"); fileInput.click(); });
       document.getElementById("orbUploadBtn").addEventListener("click", () => { setView("library"); fileInput.click(); });
+      const hubUploadBtn = document.getElementById("hubUploadBtn");
+      if (hubUploadBtn) hubUploadBtn.addEventListener("click", () => { setView("library"); fileInput.click(); });
+
+      function openChatWith(text, botId) {
+        if (botId && window.JFLifeBots) {
+          state.selectedBot = botId;
+          saveState();
+          renderBotChips();
+        }
+        setView("chat");
+        if (text) {
+          chatInput.value = text;
+          autoResizeComposer();
+          sendChatMessage();
+        }
+      }
+
+      document.getElementById("btnMarketingQuote").addEventListener("click", () => {
+        openChatWith("Quote a timber deck — add length × width and rate", "estimator");
+      });
+
+      document.querySelectorAll("[data-hub-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const action = btn.getAttribute("data-hub-action");
+          if (action === "library-jobs") {
+            state.libFilter = "Jobs";
+            saveState();
+            setView("library");
+            return;
+          }
+          if (action === "library-quotes") {
+            state.libFilter = "Quotes";
+            saveState();
+            setView("library");
+            return;
+          }
+          if (action === "chat-voicenote") {
+            openChatWith("/voicenote Site progress and materials", "jobs");
+            return;
+          }
+          if (action === "chat-schedule") {
+            openChatWith("Schedule bot: what should I book tomorrow?", "schedule");
+            return;
+          }
+          if (action === "chat-email") {
+            openChatWith("Draft follow-up email for today’s site visit", "emails");
+            return;
+          }
+          if (action === "chat-quote") {
+            openChatWith("Quote deck 4m x 3m at $180 per m2", "estimator");
+          }
+        });
+      });
 
       document.getElementById("btnConfirmCancel").addEventListener("click", closeConfirm);
       document.getElementById("btnConfirmOk").addEventListener("click", () => {
@@ -2163,6 +2455,7 @@
       });
 
       renderAll();
+      runAutoSetup();
       if (window.JFLifeBots && JFLifeBots.probeOllama) {
         JFLifeBots.probeOllama().then((ok) => {
           state.ollamaReady = ok === true;

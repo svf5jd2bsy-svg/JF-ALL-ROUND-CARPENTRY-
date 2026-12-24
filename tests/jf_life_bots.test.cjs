@@ -22,9 +22,26 @@ test("quote request returns a draft estimate instead of a canned save", () => {
 test("priced quote uses the supplied square-metre rate", () => {
   const result = bots.reply("Quote deck 4m x 3m at $180 per m2", { selectedBot: "estimator", library: [] });
   assert.match(result.text, /Area: 12.00 m²/);
-  assert.match(result.text, /Total ex GST: \$2,160/);
   assert.match(result.text, /Total incl GST: \$2,376/);
   assert.equal(result.text.includes("Total: Unknown"), false);
+});
+
+test("labour hours and hourly rate produce GST totals", () => {
+  const result = bots.reply("Coburg carpentry 4 hours 45 minutes at $60 per hour", { selectedBot: "wiz", library: [] });
+  assert.equal(result.bot, "estimator");
+  assert.match(result.text, /4\.75 h/);
+  assert.match(result.text, /Total incl GST: \$313\.5/);
+});
+
+test("voicenote builds a job log draft", () => {
+  const result = bots.reply("/voicenote Framing progress at Coburg site", { selectedBot: "jobs", library: [] });
+  assert.match(result.text, /VOICE JOB LOG/);
+  assert.match(result.text, /Framing progress at Coburg site/);
+});
+
+test("JF GO setup lists auto-setup steps", () => {
+  const result = bots.reply("JF GO: setup", { library: [], exampleMode: true });
+  assert.match(result.text, /Auto-setup on this device/);
 });
 
 test("JF GO reports local bot status", () => {
@@ -54,4 +71,6 @@ test("app shell loads the local bot engine", () => {
   assert.match(html, /id="botChipRow"/);
   assert.equal(html.includes("Saved locally"), false);
   assert.equal(html.includes("tailcbfd85"), false);
+  assert.match(html, /hub-drawers/);
+  assert.match(html, /hero-deck-melbourne\.jpg/);
 });

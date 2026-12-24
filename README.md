@@ -8,7 +8,7 @@ JF LIFE links selected folders from your computer, sorts files into library area
 
 - [README (this file)](README.md) — full JF LIFE guide
 - [Repository entry page](index.html) — redirects to the JF LIFE app
-- [JF LIFE app](App/JF-LIFE.html) — Home orb, local JF bots, library, vault and icons
+- [JF LIFE app](App/JF-LIFE.html) — Home orb, local JF bots, library, vault and icons (iPhone shortcuts & hub handbook live in the private `jf-life-app` docs)
 - [Library web app](App/Library-Index.html) — searchable file library (GitHub Pages ready, installable as an app)
 - PWA: [app manifest](App/manifest.webmanifest) · [service worker](App/sw.js) · [icons](App/icons)
 
@@ -31,6 +31,7 @@ JF LIFE links selected folders from your computer, sorts files into library area
 - One-click upload: [RUN-JF-UPLOAD.cmd](scripts/RUN-JF-UPLOAD.cmd) · [RUN-JF-UPLOAD.ps1](scripts/RUN-JF-UPLOAD.ps1)
 - Bootstrap: [bootstrap_windows.ps1](scripts/bootstrap_windows.ps1)
 - Local control centre: [jf_life_local.py](scripts/jf_life_local.py) · [RUN-JF-LIFE-LOCAL.ps1](scripts/RUN-JF-LIFE-LOCAL.ps1) · [RUN-JF-LIFE-LOCAL.cmd](scripts/RUN-JF-LIFE-LOCAL.cmd)
+- **Fastest start:** [START-JF-LIFE-APP.ps1](scripts/START-JF-LIFE-APP.ps1) opens [JF-LIFE.html](App/JF-LIFE.html) (auto-setup + local bots). Add `-BuildLibrary` to refresh the manifest first, or use `RUN-JF-LIFE-LOCAL.ps1 -BuildLibrary -OpenBotsApp`.
 - Live sync: [jf_life_live_sync.py](scripts/jf_life_live_sync.py) · [RUN-JF-LIVE-SYNC.ps1](scripts/RUN-JF-LIVE-SYNC.ps1) · [RUN-JF-LIVE-SYNC.cmd](scripts/RUN-JF-LIVE-SYNC.cmd)
 - Windows companion: [jf_life_windows_companion.py](scripts/jf_life_windows_companion.py) · [RUN-JF-WINDOWS-COMPANION.ps1](scripts/RUN-JF-WINDOWS-COMPANION.ps1) · [RUN-JF-WINDOWS-COMPANION.cmd](scripts/RUN-JF-WINDOWS-COMPANION.cmd)
 - Companion API (mobile pairing): [jf_life_companion_api.py](scripts/jf_life_companion_api.py)
