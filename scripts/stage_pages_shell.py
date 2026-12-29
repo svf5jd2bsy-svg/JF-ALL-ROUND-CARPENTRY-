@@ -69,6 +69,10 @@ def disable_app_uploads(html: str) -> str:
          '<button id="btnTriggerUpload" class="btn-primary btn-sm" type="button" disabled>Choose Files</button>'),
         ('<div id="uploadZone" class="upload-zone">',
          '<div id="uploadZone" class="upload-zone" hidden>'),
+        ('<button id="orbUploadBtn" class="btn-sm btn-primary" type="button">⬆️ Upload</button>',
+         '<button id="orbUploadBtn" class="btn-sm btn-primary" type="button" disabled hidden>⬆️ Upload</button>'),
+        ('<button id="aceQuickUpload" type="button" style="justify-content:flex-start;">⬆️ Upload Local Library Files</button>',
+         '<button id="aceQuickUpload" type="button" style="justify-content:flex-start;" disabled hidden>⬆️ Upload Local Library Files</button>'),
     )
     for old, new in replacements:
         if old not in html:
@@ -130,6 +134,10 @@ def verify_staged_shell(destination: Path) -> None:
         raise SystemExit("Public Pages app file upload must stay disabled.")
     if 'id="btnTriggerUpload"' not in app or "disabled>Choose Files</button>" not in app:
         raise SystemExit("Public Pages app upload button must stay disabled.")
+    if 'id="uploadZone" class="upload-zone" hidden>' not in app:
+        raise SystemExit("Public Pages app drag-drop must stay disabled.")
+    if 'id="orbUploadBtn"' not in app or "disabled hidden>⬆️ Upload</button>" not in app:
+        raise SystemExit("Public Pages app upload shortcut must stay disabled.")
     print("Staged public shell is privacy-safe.")
 
 

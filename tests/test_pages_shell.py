@@ -71,6 +71,7 @@ class PagesShellTests(unittest.TestCase):
             )
             self.assertIn("disabled>Choose Files</button>", app)
             self.assertIn('id="uploadZone" class="upload-zone" hidden>', app)
+            self.assertIn("disabled hidden>⬆️ Upload</button>", app)
 
 
 if __name__ == "__main__":

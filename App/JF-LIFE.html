@@ -66,6 +66,7 @@
       color: inherit;
     }
 
+    [hidden] { display: none !important; }
     button {
       cursor: pointer;
       border: 1px solid var(--border);
@@ -2079,7 +2080,9 @@
         fileInput.disabled = true;
         document.getElementById("btnTriggerUpload").disabled = true;
         document.getElementById("orbUploadBtn").disabled = true;
+        document.getElementById("orbUploadBtn").hidden = true;
         document.getElementById("aceQuickUpload").disabled = true;
+        document.getElementById("aceQuickUpload").hidden = true;
       }
 
       document.getElementById("btnExportLibrary").addEventListener("click", () => {
