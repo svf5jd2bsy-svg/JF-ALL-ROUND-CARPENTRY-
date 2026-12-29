@@ -190,6 +190,32 @@ class JfLifeLinkIntegrationTests(unittest.TestCase):
             ],
         )
 
+    def test_credentialed_github_push_url_is_accepted_without_printing_secrets(self) -> None:
+        push_urls = "https://x-access-token:ghp_this_must_never_be_printed@github.com/example/private.git\n"
+        with (
+            patch.object(
+                JF_LIFE_LINK,
+                "run_git_command",
+                return_value=subprocess.CompletedProcess([], 0, stdout=push_urls),
+            ),
+            patch.object(
+                JF_LIFE_LINK.subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess([], 0, stdout="private\n"),
+            ) as gh,
+            patch.object(sys, "stdout") as stdout,
+            patch.object(sys, "stderr") as stderr,
+        ):
+            JF_LIFE_LINK.require_private_push_destinations()
+        gh.assert_called_once()
+        self.assertEqual(
+            gh.call_args.args[0],
+            ["gh", "api", "--hostname", "github.com", "repos/example/private", "--jq", ".visibility"],
+        )
+        printed = f"{stdout.write.call_args_list}{stderr.write.call_args_list}"
+        self.assertNotIn("ghp_this_must_never_be_printed", printed)
+        self.assertNotIn("x-access-token", printed)
+
     def test_public_destination_blocks_import_before_any_files_are_read(self) -> None:
         for flag in ("--git-commit", "--git-push"):
             with (

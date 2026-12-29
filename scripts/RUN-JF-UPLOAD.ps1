@@ -76,6 +76,14 @@ if ($sources.Count -eq 0) {
     throw "No JF LIFE, iCloud, D drive, or ChatGPT source was found. Connect the drive and iCloud folder, or pass -AdditionalSource."
 }
 
+if ($PublishLibrary) {
+    $runner = Get-PythonRunner
+    & $runner.Exe @($runner.Prefix + @("scripts/jf_life_link.py", "--verify-private-destination"))
+    if ($LASTEXITCODE -ne 0) {
+        throw "Publishing requires a verified private GitHub push destination. The public repository can still be used for the app code and local builds."
+    }
+}
+
 $args = @("-ExternalDPath", $ExternalDPath)
 $args += @("-ICloudPath", $ICloudPath)
 $args += @("-BuildLibrary")

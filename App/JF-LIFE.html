@@ -1786,7 +1786,10 @@
         renderHome();
       }
 
+      const publicPages = document.documentElement.dataset.jfPublicPages === "true";
+
       function handleFiles(fileList) {
+        if (publicPages) return;
         const files = Array.from(fileList || []);
         if (!files.length) return;
         const today = new Date().toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
@@ -2062,13 +2065,22 @@
       });
 
       const fileInput = document.getElementById("fileUploadInput");
-      document.getElementById("btnTriggerUpload").addEventListener("click", () => fileInput.click());
+      document.getElementById("btnTriggerUpload").addEventListener("click", () => {
+        if (!publicPages) fileInput.click();
+      });
       fileInput.addEventListener("change", (e) => { handleFiles(e.target.files); fileInput.value = ""; });
 
       const uploadZone = document.getElementById("uploadZone");
-      uploadZone.addEventListener("dragover", (e) => { e.preventDefault(); uploadZone.classList.add("dragover"); });
+      uploadZone.addEventListener("dragover", (e) => { e.preventDefault(); if (!publicPages) uploadZone.classList.add("dragover"); });
       uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
       uploadZone.addEventListener("drop", (e) => { e.preventDefault(); uploadZone.classList.remove("dragover"); handleFiles(e.dataTransfer.files); });
+      if (publicPages) {
+        uploadZone.hidden = true;
+        fileInput.disabled = true;
+        document.getElementById("btnTriggerUpload").disabled = true;
+        document.getElementById("orbUploadBtn").disabled = true;
+        document.getElementById("aceQuickUpload").disabled = true;
+      }
 
       document.getElementById("btnExportLibrary").addEventListener("click", () => {
         const blob = new Blob([JSON.stringify(state.library, null, 2)], { type: "application/json" });
@@ -2153,8 +2165,8 @@
 
       document.getElementById("aceQuickNewChat").addEventListener("click", () => { aceWin.classList.remove("open"); setView("chat"); });
       document.getElementById("aceQuickIcons").addEventListener("click", () => { aceWin.classList.remove("open"); setView("icons"); });
-      document.getElementById("aceQuickUpload").addEventListener("click", () => { aceWin.classList.remove("open"); setView("library"); fileInput.click(); });
-      document.getElementById("orbUploadBtn").addEventListener("click", () => { setView("library"); fileInput.click(); });
+      document.getElementById("aceQuickUpload").addEventListener("click", () => { aceWin.classList.remove("open"); setView("library"); if (!publicPages) fileInput.click(); });
+      document.getElementById("orbUploadBtn").addEventListener("click", () => { setView("library"); if (!publicPages) fileInput.click(); });
 
       document.getElementById("btnConfirmCancel").addEventListener("click", closeConfirm);
       document.getElementById("btnConfirmOk").addEventListener("click", () => {

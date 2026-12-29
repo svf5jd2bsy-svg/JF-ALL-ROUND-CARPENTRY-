@@ -355,6 +355,7 @@
   let uploadedRecords = [];
   let outputRoot = "Library";
   let uploadsAvailable = false;
+  const publicPages = document.documentElement.dataset.jfPublicPages === "true";
 
   function formatBytes(value) {
     if (!Number.isFinite(value) || value <= 0) return "0 B";
@@ -702,6 +703,15 @@
   areaFilter.addEventListener("change", render);
   sourceFilter.addEventListener("change", render);
   loadManifest().then(loadUploads).then(() => {
+    if (publicPages) {
+      dropZone.hidden = true;
+      filePicker.disabled = true;
+      folderPicker.disabled = true;
+      clearUploadsButton.disabled = true;
+      uploadStatus.textContent = "File upload is disabled on the public Pages site. Open the local JF LIFE app on your PC to add files.";
+      uploadStatus.hidden = false;
+      return;
+    }
     uploadsAvailable = true;
     filePicker.disabled = false;
     folderPicker.disabled = false;

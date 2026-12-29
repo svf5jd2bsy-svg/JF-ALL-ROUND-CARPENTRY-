@@ -1,6 +1,6 @@
 // JF LIFE Library: cache only the shell and the app's generated index.
-const CACHE = "jf-life-library-v4";
-const OLD_CACHES = new Set(["jf-life-v2"]);
+const CACHE = "jf-life-library-v5";
+const OLD_CACHES = new Set(["jf-life-v2", "jf-life-library-v4"]);
 const ROOT = new URL(self.registration.scope);
 const SHELL = ["Library-Index.html", "manifest.webmanifest",
   "icons/jf-logo.png", "icons/favicon-32.png",
