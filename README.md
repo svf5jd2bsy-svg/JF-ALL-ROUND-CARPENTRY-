@@ -43,7 +43,7 @@ JF LIFE links selected folders from your computer, sorts files into library area
 
 **Tests (tests/)**
 
-- [Linking](tests/test_jf_life_link.py) · [Local](tests/test_jf_life_local.py) · [Companion API](tests/test_jf_life_companion_api.py) · [Integrations](tests/test_jf_life_integrations.py) · [Readiness](tests/test_jf_life_readiness.py)
+- [Linking](tests/test_jf_life_link.py) · [Local](tests/test_jf_life_local.py) · [Companion API](tests/test_jf_life_companion_api.py) · [Integrations](tests/test_jf_life_integrations.py) · [Readiness](tests/test_jf_life_readiness.py) · [Pages shell](tests/test_pages_shell.py) · [Private destination](tests/test_private_destination.py)
 
 **Copilot and AI assistant integration**
 
@@ -206,7 +206,7 @@ It reads the manifest file and provides search/filter for your linked files. If
 you opened the page directly from disk, use **Open a local manifest** to select
 `Organisation/latest/File-Library-Manifest.json`. The repository root also links
 to the index, so a GitHub Pages root deployment opens the library directly.
-Pages serves the app shell and an empty manifest.
+Pages serves the app shell and an empty manifest. File upload and drag-drop stay disabled on that public page.
 
 GitHub Pages needs one manual enable step before the first deploy:
 

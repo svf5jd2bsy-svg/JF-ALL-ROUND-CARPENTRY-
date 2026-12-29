@@ -86,9 +86,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--source",
         action="append",
-        required=True,
+        required=False,
         metavar="PATH|NAME=PATH",
         help="Source folder to import. Repeat for iCloud, D drive, etc.",
+    )
+    parser.add_argument(
+        "--verify-private-destination",
+        action="store_true",
+        help="Check that every origin push destination is a private GitHub repository, then exit.",
     )
     parser.add_argument(
         "--output-root",
@@ -303,10 +308,10 @@ def require_private_push_destinations() -> None:
 
     for url in push_urls:
         match = re.fullmatch(
-            r"(?:https://github\.com/|git@github\.com:|"
+            r"(?:https://(?:[^/@]+@)?github\.com/|git@github\.com:|"
             r"ssh://git@(?:github\.com|ssh\.github\.com:443)/)"
             r"([A-Za-z0-9-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?",
-            url,
+            url.strip(),
             flags=re.IGNORECASE,
         )
         if not match:
@@ -383,6 +388,19 @@ def stage_commit_push(
 def main() -> int:
     args = parse_args()
     os.chdir(REPO_ROOT)
+
+    if args.verify_private_destination:
+        try:
+            require_private_push_destinations()
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
+        print("Private GitHub push destination verified.")
+        return 0
+
+    if not args.source:
+        print("Error: --source is required unless --verify-private-destination is used.", file=sys.stderr)
+        return 2
 
     try:
         output_root_rel = Path(args.output_root)

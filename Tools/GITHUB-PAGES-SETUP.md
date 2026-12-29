@@ -1,6 +1,7 @@
 # GitHub Pages setup for the JF LIFE Library
 
 The public Pages site serves only the JF LIFE app shell and an empty manifest.
+File upload and drag-drop stay disabled on that public page. The local app on the Windows PC keeps full upload, drag-drop, and source features.
 Private library files stay on the local machine or in a verified private destination.
 
 GitHub Pages is currently a one-time manual setting. The default Actions token
@@ -21,6 +22,8 @@ anything or failing with a cryptic Pages error.
 ## What Pages is allowed to publish
 
 - `index.html`
+- `App/JF-LIFE.html`
+- `App/jf-bots.js`
 - `App/Library-Index.html`
 - `App/manifest.webmanifest`
 - `App/sw.js`

@@ -53,8 +53,9 @@ class JfLifeAppTests(unittest.TestCase):
         self.assertNotIn("branches: [main]", workflow)
         self.assertIn("Repository Settings → Pages", workflow)
         self.assertIn("Source** to **GitHub Actions**", workflow)
-        self.assertIn("Public Pages manifest must stay empty.", workflow)
-        self.assertIn("Private Library files must not be staged for Pages.", workflow)
+        self.assertIn("scripts/stage_pages_shell.py", workflow)
+        self.assertIn("Public Pages manifest must stay empty.", (REPO_ROOT / "scripts" / "stage_pages_shell.py").read_text(encoding="utf-8"))
+        self.assertIn("Private Library files must not be staged for Pages.", (REPO_ROOT / "scripts" / "stage_pages_shell.py").read_text(encoding="utf-8"))
         self.assertTrue((REPO_ROOT / "Tools" / "GITHUB-PAGES-SETUP.md").is_file())
 
     def test_jf_life_app_opens_local_bots(self) -> None:

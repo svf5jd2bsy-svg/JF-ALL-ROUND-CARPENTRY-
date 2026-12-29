@@ -25,69 +25,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          assets=(
-            index.html
-            App/JF-LIFE.html
-            App/jf-bots.js
-            App/Library-Index.html
-            App/manifest.webmanifest
-            App/sw.js
-            App/icons/apple-touch-icon.png
-            App/icons/favicon-32.png
-            App/icons/icon-192.png
-            App/icons/icon-512.png
-            App/icons/jf-logo.png
-          )
-          for asset in "${assets[@]}"; do
-            install -D -m 644 "$asset" "_site/$asset"
-          done
-
-          # The Windows library manifest and its files may contain private data.
-          mkdir -p _site/Organisation/latest
-          cat > _site/Organisation/latest/File-Library-Manifest.json <<'JSON'
-          {
-            "output_root": "Library",
-            "sources": [],
-            "files": [],
-            "skipped": []
-          }
-          JSON
+          python3 scripts/stage_pages_shell.py --destination _site
       - name: Verify the staged public shell is privacy-safe
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-
-          site = Path("_site")
-          allowed = {
-              "index.html",
-              "App/JF-LIFE.html",
-              "App/jf-bots.js",
-              "App/Library-Index.html",
-              "App/manifest.webmanifest",
-              "App/sw.js",
-              "App/icons/apple-touch-icon.png",
-              "App/icons/favicon-32.png",
-              "App/icons/icon-192.png",
-              "App/icons/icon-512.png",
-              "App/icons/jf-logo.png",
-              "Organisation/latest/File-Library-Manifest.json",
-          }
-          found = {p.relative_to(site).as_posix() for p in site.rglob("*") if p.is_file()}
-          extra = sorted(found - allowed)
-          missing = sorted(allowed - found)
-          if extra or missing:
-              raise SystemExit(f"Staged Pages shell mismatch. extra={extra} missing={missing}")
-
-          manifest = json.loads((site / "Organisation/latest/File-Library-Manifest.json").read_text(encoding="utf-8"))
-          if manifest.get("files") or manifest.get("sources") or manifest.get("skipped"):
-              raise SystemExit("Public Pages manifest must stay empty.")
-          if (site / "Library").exists():
-              raise SystemExit("Private Library files must not be staged for Pages.")
-          print("Staged public shell is privacy-safe.")
-          PY
+          python3 scripts/stage_pages_shell.py --destination _site --verify-only
       - name: Check whether GitHub Pages is enabled
         id: pages
         env:
